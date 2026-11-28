@@ -176,3 +176,17 @@ class ShortReportTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class RuleABTests(unittest.TestCase):
+    def test_rule_a_line_only_before_january_rebalance(self):
+        self.assertIn('Rule A: for stocks staying in the basket', sr.build_short_report(ctx(rebalance_tomorrow=True)))
+        self.assertEqual(sr.build_short_report(ctx(rebalance_tomorrow=False)), '27 Nov: NO TRADES. Nothing close.')
+
+    def test_rule_a_flag_from_calendar(self):
+        out, _ = run_case('entry')
+        self.assertNotIn('Rule A', unescape(out['short_text']))  # 27 Nov: next session is not in a new year
+
+    def test_wash_window_end_mentions_switching_back(self):
+        text = sr.build_short_report(ctx(losses=[{'symbol': 'MU', 'date': '2026-10-29'}]))
+        self.assertIn('switch any Rule B stand-in back to MU', text)

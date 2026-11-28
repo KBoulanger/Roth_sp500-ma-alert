@@ -322,8 +322,10 @@ def top7_buy_warnings(account,tickers,on,facts,account_id=None,taxable=None):
         if retirement:
             latest=max(hits,key=lambda x:et_date(x['date']));safe=(et_date(latest['date'])+timedelta(days=31)).isoformat()
             choice=mapping.get(ticker)
-            replacement=f'{choice} (your configured comparable holding)' if choice else 'a comparable holding of your choice'
-            lines.append(f"WASH-SALE WARNING: {ticker} was sold at a loss in a taxable account on {latest['date']}. A Roth/IRA buy before {safe} permanently loses that loss. Buy {replacement} instead and swap to {ticker} on {safe}.")
+            # Rule B (adopted 2026-11-28): the Roth/IRA holds a stand-in for the stock's share until day 31.
+            # Kyle chooses the stand-in; the bot names one only if he configured it.
+            hint=f' (your saved choice: {choice})' if choice else ''
+            lines.append(f"RULE B: don't buy {ticker} in a Roth/IRA before {safe} — it was sold at a loss in a taxable account on {latest['date']}, and a Roth/IRA buy now loses that loss for good. For {ticker}'s share, find and buy a comparable fund or peer stock, or a 2x fund on {ticker}{hint}. Switch to {ticker} on {safe}.")
             if 'roth' in account.lower() and choice in ('TQQQ','QLD','UPRO','SSO'):lines.append(ROTH_BUY_REMINDER)
         else:
             def own(x):

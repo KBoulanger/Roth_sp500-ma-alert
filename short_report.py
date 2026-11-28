@@ -159,7 +159,7 @@ def _wash_watch(losses, today):
     for symbol, d in sorted(last.items()):
         left = (d + timedelta(days=30) - today).days
         if 0 <= left <= NEAR_WASH_DAYS:
-            out.append(f"Wash-sale window on {symbol} ends soon: a Roth/IRA can buy it again from {_day(d + timedelta(days=31))}.")
+            out.append(f"Wash-sale window on {symbol} ends soon: a Roth/IRA can buy it again from {_day(d + timedelta(days=31))} (switch any Rule B stand-in back to {symbol} then).")
     return out
 
 
@@ -219,6 +219,8 @@ def build_short_report(ctx):
         notes.append("⚠️ Leveraged plans not checked: " + str(ctx['joint_error']))
     for name in ctx.get('missing') or []:
         notes.append(f"⚠️ {name} data missing today.")
+    if ctx.get('rebalance_tomorrow'):
+        watch.append("Top-7 January rebalance at the next close. Rule A: for stocks staying in the basket, only trim or top up to the new weight; don't sell and rebuy them. Rule B applies to every Roth buy.")
     notes += list(ctx.get('extra_notes') or [])
     defensive_move = any((' buy IEF' in x or ' buy USFR' in x or ' buy SP500' in x) for x in trades)
     if ctx.get('unemployment_revised') and defensive_move:
