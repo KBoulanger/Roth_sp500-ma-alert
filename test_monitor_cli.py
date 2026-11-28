@@ -41,7 +41,7 @@ class MonitorTests(unittest.TestCase):
   with patch.object(mon,'verified_bundle',return_value=(root,bot)),patch.object(bot,'main',return_value=payload) as run,contextlib.redirect_stdout(io.StringIO()) as out:
    code=mon.main('post',['--repo',str(ROOT),'--cache-dir',str(ROOT/'.test_cache'),'--fixture',str(ROOT/'tests/fixtures/entry.json.gz'),'--now','2026-11-25T17:30:00-05:00'])
   self.assertEqual(code,0)
-  for text in ['MOC_REMINDER_AT: 2026-11-27T11:20:00-05:00','12:50 ET','WASH-SALE WARNING: MU']:self.assertIn(text,out.getvalue())
+  for text in ['MOC_REMINDER_AT: 2026-11-27T11:20:00-05:00','12:50 ET',"RULE B: don't buy MU"]:self.assertIn(text,out.getvalue())
   self.assertTrue(run.call_args.kwargs['dry_run']);self.assertFalse(run.call_args.kwargs['persist'])
  def test_midday_shared_reminder(self):
   import joint_runtime as rt

@@ -1887,7 +1887,8 @@ def main(current_et=None, *, dry_run=False, persist=True, monitor_mode=False, da
         'losses': facts.get('taxable_loss_sales', []),
         'unemployment_revised': unemployment_line == UNEMPLOYMENT_REVISED_LINE,
         'missing': [k for k in ('SPY', 'QQQ') if not health.get(k)],
-        'extra_notes': ([basket_note] if basket_note else []) + top7_preliminary_notes})
+        'extra_notes': ([basket_note] if basket_note else []) + top7_preliminary_notes,
+        'rebalance_tomorrow': xnyse_calendar().next_session(pd.Timestamp(expected_session)).year != pd.Timestamp(expected_session).year})
     if force_partial:
         short_text = "⚠️ FORCED INCOMPLETE-DATA DIAGNOSTIC — do not act on this.\n" + short_text
     if not dry_run: print(text)

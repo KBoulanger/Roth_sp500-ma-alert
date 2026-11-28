@@ -19,14 +19,14 @@ class Top7WashTextTests(unittest.TestCase):
     def test_roth_warning_prior_and_same_day_fallback_choice(self):
         for on in ['2026-11-09','2026-11-27','2026-12-09']:
             lines=rt.top7_buy_warnings('Kyle Roth IRA',['MU'],on,self.facts(),taxable=False)
-            text='\n'.join(lines);self.assertIn('WASH-SALE WARNING: MU was sold at a loss',text)
-            self.assertIn('before 2026-12-10 permanently loses that loss',text)
-            self.assertIn('a comparable holding of your choice',text);self.assertNotIn('DRAM',text)
+            text='\n'.join(lines);self.assertIn("RULE B: don't buy MU in a Roth/IRA before 2026-12-10",text)
+            self.assertIn('loses that loss for good',text);self.assertIn('Switch to MU on 2026-12-10',text)
+            self.assertIn('find and buy a comparable fund or peer stock, or a 2x fund on MU.',text);self.assertNotIn('DRAM',text)
         self.assertEqual(rt.top7_buy_warnings('Kyle Roth IRA',['MU'],'2026-12-10',self.facts(),taxable=False),[])
     def test_optional_mapping_used_only_in_text_and_inputs_unchanged(self):
         facts=self.facts();facts['substitutes']={'MU':'DRAM'};saved=deepcopy(facts)
         out=rt.top7_buy_warnings('Katelyn Roth IRA',['MU'],'2026-11-27',facts,taxable=False)
-        self.assertIn('Buy DRAM (your configured comparable holding) instead','\n'.join(out))
+        self.assertIn('a 2x fund on MU (your saved choice: DRAM)','\n'.join(out))
         self.assertEqual(facts,saved)
         self.assertEqual(rt.top7_buy_warnings('Roth',['SNDK'],'2026-11-27',facts,taxable=False),[])
     def test_taxable_own_window_is_deferral_note_no_action(self):
@@ -49,7 +49,7 @@ class Top7WashTextTests(unittest.TestCase):
     def test_moc_buy_checks_each_constituent(self):
         facts=self.facts();facts['substitutes']={'MU':'DRAM'}
         out='\n'.join(rt.render_moc_orders([dict(sleeve='Top-7',account='Roth',sell='SP500',buy='TOP-7 STOCKS',tickers=['MU','SNDK'])],facts,'2026-11-30','3:50 PM'))
-        self.assertIn('WASH-SALE WARNING: MU',out);self.assertNotIn('WASH-SALE WARNING: SNDK',out)
+        self.assertIn("RULE B: don't buy MU",out);self.assertNotIn("RULE B: don't buy SNDK",out)
         self.assertNotIn(rt.ROTH_BUY_REMINDER,out)
     def test_main_buy_messages_have_warnings_and_targets_unchanged(self):
         f=Path(__file__).parent/'tests/fixtures/entry.json.gz';b=rt.load_data_bundle(f)
@@ -58,7 +58,7 @@ class Top7WashTextTests(unittest.TestCase):
         prev={key:dict(position='SP500',actual_position='SP500',signal_position='SP500',state='defensive') for key in ['top7_roth','top7_brok']}
         with patch.object(bot,'send_telegram') as send,patch.object(bot,'save_state') as save:
             out=bot.main(pd.Timestamp(b['clock']).to_pydatetime(),dry_run=True,persist=False,data_bundle=b,facts_override=b['facts'],state_override=prev)
-        self.assertIn('WASH-SALE WARNING: TEST',out['text']);self.assertIn('PEER',out['text'])
+        self.assertIn("RULE B: don't buy TEST",out['text']);self.assertIn('PEER',out['text'])
         self.assertEqual(out['state']['top7_roth']['signal_position'],'TOP-7 STOCKS');self.assertEqual(b['basket_config']['holdings'][0]['ticker'],'TEST')
         self.assertEqual(out['state']['substitutes'],{'TEST':'PEER'});send.assert_not_called();save.assert_not_called()
 
