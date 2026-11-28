@@ -2,8 +2,9 @@
 
 ## 2026-11-28 — Top-7 Rules A and B (owner-approved; message text only)
 
-- Rule A: on the session before the January rebalance, the short message adds a reminder to
-  keep stocks that stay in the basket (trim or top up to the new weight; no sell-and-rebuy).
+- Rule A: every session from 15 Dec to the year's last close, the short message adds a countdown
+  reminder to keep stocks that stay in the basket (trim or top up to the new weight; no
+  sell-and-rebuy), because Kyle may trade before 31 Dec.
 - Rule B: a Top-7 buy in a Roth/IRA within 30 days after a taxable loss sale of the same
   stock now reads "RULE B: don't buy X ... before <day 31>; find and buy a comparable fund or
   peer stock, or a 2x fund on X; switch on <day 31>". No ticker is suggested unless Kyle saved
