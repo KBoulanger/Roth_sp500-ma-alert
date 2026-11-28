@@ -1,14 +1,13 @@
 # Changes
 
-## 2026-11-28 — Top-7 BROKERAGE exit speed from January 2027 (owner-approved)
+## 2026-11-28 — Top-7 BROKERAGE exit speed 40%/10 from 30 Nov 2026 (owner-approved)
 
-- From sessions on/after 2027-01-01 the brokerage Top-7 breaker uses Nasdaq 30-day vol >= 40% for
+- From sessions on/after 2026-11-28 (first live session 30 Nov) the brokerage Top-7 breaker uses Nasdaq 30-day vol >= 40% for
   10 days (same as the Roth), was 45% for 25 (BROK_A). MA path, re-entry and cash slot unchanged.
   `brok_top7_params(session)` picks the set; the report shows BROK_40_10 from then.
 - Why: 45%/25 sits next to a drawdown cliff (one notch slower: max DD -85% to -94%); 40%/10 is on a
   flat area and scores better after tax at $400k, $1M and $1M+MA-surtax rates.
-- Starts in January so a December exit cannot make this year's basket gains short-term. The
-  Rule A WATCH line mentions the change during 15-31 Dec 2026.
+- Kyle chose to start immediately rather than at the January rebalance (first planned date).
 
 ## 2026-11-28 — Top-7 Rules A and B (owner-approved; message text only)
 
