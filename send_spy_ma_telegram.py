@@ -400,12 +400,12 @@ BROK_TOP7_PARAMS = {
     "ma_exit": 300, "E_ma": 50, "ma_re": 100, "R_re": 5,
     "vol_thr": 0.45, "E_vol": 25, "ur_thr": 0.1,
 }
-# 2026-11-28 (owner-approved): from the January 2027 rebalance the brokerage uses the Roth's exit speed
+# 2026-11-28 (owner-approved): from 30 Nov 2026 the brokerage uses the Roth's exit speed
 # (Nasdaq 30-day vol >= 40% for 10 days). Why: BROK_A (45%/25) sits next to a drawdown cliff (one notch
 # slower -> -85% to -94% max DD) and 40%/10 is better at $400k, $1M and $1M+surtax tax rates.
-# Starts in January so a December exit cannot turn this year's basket gains short-term.
+# Kyle chose to start it immediately (sessions from 2026-11-30), not at the January rebalance.
 BROK_TOP7_PARAMS_FROM_2027 = dict(BROK_TOP7_PARAMS, name="BROK_40_10", vol_thr=0.40, E_vol=10)
-BROK_TOP7_SWITCH_DATE = date(2027, 1, 1)
+BROK_TOP7_SWITCH_DATE = date(2026, 11, 28)
 
 
 def brok_top7_params(session):
