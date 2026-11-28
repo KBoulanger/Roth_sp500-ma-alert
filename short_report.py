@@ -219,8 +219,13 @@ def build_short_report(ctx):
         notes.append("⚠️ Leveraged plans not checked: " + str(ctx['joint_error']))
     for name in ctx.get('missing') or []:
         notes.append(f"⚠️ {name} data missing today.")
-    if ctx.get('rebalance_tomorrow'):
-        watch.append("Top-7 January rebalance at the next close. Rule A: for stocks staying in the basket, only trim or top up to the new weight; don't sell and rebuy them. Rule B applies to every Roth buy.")
+    left = ctx.get('rebalance_days_left')
+    if left is not None:
+        last = ctx.get('rebalance_last_close')
+        last_txt = f"{last.day} {last.strftime('%b')}" if last else 'the last close of the year'
+        when = ("today was the year's last close" if left == 0 else
+                f"{left} trading day{'s' if left != 1 else ''} until the year's last close ({last_txt})")
+        watch.append(f"Top-7 January rebalance: {when}. Rule A: for stocks staying in the basket, only trim or top up to the new weight; don't sell and rebuy them, even if you trade early. Rule B applies to every Roth buy.")
     notes += list(ctx.get('extra_notes') or [])
     defensive_move = any((' buy IEF' in x or ' buy USFR' in x or ' buy SP500' in x) for x in trades)
     if ctx.get('unemployment_revised') and defensive_move:

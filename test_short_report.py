@@ -179,13 +179,24 @@ if __name__ == '__main__':
 
 
 class RuleABTests(unittest.TestCase):
-    def test_rule_a_line_only_before_january_rebalance(self):
-        self.assertIn('Rule A: for stocks staying in the basket', sr.build_short_report(ctx(rebalance_tomorrow=True)))
-        self.assertEqual(sr.build_short_report(ctx(rebalance_tomorrow=False)), '27 Nov: NO TRADES. Nothing close.')
+    def test_rule_a_line_in_december_window(self):
+        import datetime as dt
+        out = sr.build_short_report(ctx(rebalance_days_left=11, rebalance_last_close=dt.date(2026, 12, 31)))
+        self.assertIn('Top-7 January rebalance: 11 trading days until the year\'s last close (31 Dec)', out)
+        self.assertIn('Rule A: for stocks staying in the basket', out)
+        self.assertIn("today was the year's last close", sr.build_short_report(ctx(rebalance_days_left=0, rebalance_last_close=dt.date(2026, 12, 31))))
+        self.assertIn('1 trading day until', sr.build_short_report(ctx(rebalance_days_left=1, rebalance_last_close=dt.date(2026, 12, 31))))
+        self.assertEqual(sr.build_short_report(ctx()), '27 Nov: NO TRADES. Nothing close.')
 
-    def test_rule_a_flag_from_calendar(self):
+    def test_rule_a_window_from_calendar(self):
+        f = bot._rebalance_countdown
+        self.assertEqual(f('2026-12-14'), {})
+        self.assertEqual(f('2026-11-27'), {})
+        self.assertEqual(f('2026-12-15')['rebalance_days_left'], 11)
+        self.assertEqual(f('2026-12-31')['rebalance_days_left'], 0)
+        self.assertEqual(str(f('2026-12-24')['rebalance_last_close']), '2026-12-31')
         out, _ = run_case('entry')
-        self.assertNotIn('Rule A', unescape(out['short_text']))  # 27 Nov: next session is not in a new year
+        self.assertNotIn('Rule A', unescape(out['short_text']))  # 27 Nov: outside the window
 
     def test_wash_window_end_mentions_switching_back(self):
         text = sr.build_short_report(ctx(losses=[{'symbol': 'MU', 'date': '2026-10-29'}]))

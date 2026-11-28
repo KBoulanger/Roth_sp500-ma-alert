@@ -1,5 +1,59 @@
 # Changes
 
+## 2026-11-28 — Top-7 Rules A and B (owner-approved; message text only)
+
+- Rule A: every session from 15 Dec to the year's last close, the short message adds a countdown
+  reminder to keep stocks that stay in the basket (trim or top up to the new weight; no
+  sell-and-rebuy), because Kyle may trade before 31 Dec.
+- Rule B: a Top-7 buy in a Roth/IRA within 30 days after a taxable loss sale of the same
+  stock now reads "RULE B: don't buy X ... before <day 31>; find and buy a comparable fund or
+  peer stock, or a 2x fund on X; switch on <day 31>". No ticker is suggested unless Kyle saved
+  one in `substitutes`. The wash-window-ending line now reminds to switch the stand-in back.
+- No signal, weight, basket or parameter changed. Research: TOP7_BROKERAGE_IMPROVEMENT_2026-11.md.
+
+## 2026-11-28 — Nasdaq final-value deadline follows the actual close (early-close fix)
+
+- The bot accepted the Nasdaq Composite close only when stamped 5:15 PM or later. On the
+  27 Nov 2026 early close (1:00 PM) the final value was stamped 2:15 PM, so the final run
+  refused it and sent a failure alert. The deadline is now 75 minutes after that session's
+  close (5:15 PM on normal days, 2:15 PM on half-days). No signal or rule changed.
+
+## 2026-11-27 — Early monitor may read the 4 PM Nasdaq figure (read-only path only)
+
+- The read-only monitor (`monitor_mode` + dry run) may use the Nasdaq Composite value
+  published at the close, before the 5:15 PM correction deadline, so its 4:03 PM message can
+  include Top-7. It is flagged `nasdaq_preliminary`, and the message says so only when
+  30-day volatility is within half a point of a Top-7 limit.
+- `main()` also returns `top7_key` (Top-7 positions and pending orders) so a later final
+  check can tell whether the instruction changed.
+- The delivering Telegram bot is unchanged: it still waits for the final 5:15 PM value.
+
+## 2026-11-27 — Report survives a basket data gap; SNDK split baseline (no rule change)
+
+- Cause of the nightly failures since the 20 Nov close: SNDK split 8-for-1 on 2026-11-20 and
+  Yahoo's SNDK daily history has had blank rows since. The bot refused to report without
+  every basket close.
+- `top7_basket.json`: SNDK `baseline_close` 275.24 -> 34.405 (same price, split-adjusted).
+- New `split_adjusted_basket_config`: if a baseline differs from split-adjusted history by a
+  whole-number split factor it is rescaled with a note; any other large mismatch is an error.
+- Basket gap handling: on the final (or a manual) attempt, if the ratchet has ALREADY fired
+  on the complete history, the report is sent with a note. The ratchet never un-fires within
+  a year, so later missing prices cannot change the Roth signal. If the ratchet has not
+  fired, the bot still refuses, as before. Earlier attempts still wait for the data.
+- Walkers, ratchet, NAV formula and all parameters are untouched (hash test unchanged).
+
+## 2026-11-27 — Short daily message with early warnings (display only)
+
+- Telegram now sends a short message: trades first (one line per account, with the
+  dividend-reinvestment reminder under any leveraged Roth buy), then `WATCH` lines when a
+  level is close, then nothing else. A quiet day is one line.
+- New `short_report.py` holds the wording and the "how close is close" levels (3% from a
+  moving average, 3 volatility points, 5% from the dip trigger, 5 points from the Roth
+  cushion, 5 days from a Top-7 day-count, 3 of 5 re-entry days, 3 days to a wash-sale
+  window end). It reads values the strategy code already computed.
+- No signal, rule, parameter or holding changed. The full report is still built, returned
+  as `text`, and printed to the run log; the short one is returned as `short_text`.
+
 ## 2026-11-27 — two-account leveraged rules (local review candidate)
 
 - Top-7's rising-unemployment defensive fund is IEF; non-rising remains S&P 500.
@@ -37,18 +91,6 @@ is part of this local review candidate.
   taxable account's own deferral note. January sales also check prior Roth buys.
 - Optional `state.json` `substitutes` contains only owner choices; default is empty.
   No automatic stock substitution, signal, weight or holdings-logic change occurs.
-
-### Scheduled monitor branch
-
-- Replaced duplicated/floating downloaded rules with a commit- and SHA256-pinned
-  copy of the shared main engine. Current confirmed facts/preferences are data.
-- Post-close reports wait two minutes after the XNYS close; midday reads the prior
-  completed close and respects the session-specific MOC cutoff. Both support
-  read-only seed/export/LOSS inputs and explicit offline review fixtures.
-- No delivery or state persistence from either wrapper. Structured next-close
-  plans alone emit reminder text; no automatic scheduling or order actions.
-- Synchronized the main branch's pre-existing basket-fetch retry and scheduler
-  tests before adding shared policy tests and monitor contract checks.
 
 ### Claude review 1 — unemployment availability
 

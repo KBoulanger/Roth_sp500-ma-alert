@@ -6,8 +6,8 @@ import argparse,hashlib,importlib.util,json,os,re,sys,urllib.request
 import pandas as pd
 import exchange_calendars as xc
 
-REVISION = '7377222a63790f9a968975fb2801b2e516d2520a'
-PINS = {'send_spy_ma_telegram.py': '4551a9e63e7e8264089f198b0dbb233439c7de2b57a06d796d20b410c0998cab', 'short_report.py': '11cee1a12ca9625e0b3e67d4b5b35340534baed6ba71f4772732d2549e900555', 'joint_strategy.py': '883aa31a949d3877715688f1579b46aebd5253a197853182c8af14fae490fb3b', 'joint_runtime.py': '382c0bb4f1f0a9ec4abe324eb4a0aa0c56a24998d546af909fd0dda47429df18', 'joint_state_seed.json': '6b8d7c187434420fc89f8b7240c0c311cc56268f0a6fb196c93584fd9e2f784b', 'top7_basket.json': '622870e683162a30656356cfa493368b5498505c1f8eef435be2cc032ca8cb78'}
+REVISION = 'be65f6379b49a13edab20834005f2765b9546ae8'
+PINS = {'send_spy_ma_telegram.py': 'd2727ace1c9840639d8af8efd033b0ba945497565797d338d57db3bd47665db1', 'short_report.py': '767e226c500124855fa2c720d16da5ab4b5c98bb5586b1294a4dbb1587a3653e', 'joint_strategy.py': '883aa31a949d3877715688f1579b46aebd5253a197853182c8af14fae490fb3b', 'joint_runtime.py': '382c0bb4f1f0a9ec4abe324eb4a0aa0c56a24998d546af909fd0dda47429df18', 'joint_state_seed.json': '6b8d7c187434420fc89f8b7240c0c311cc56268f0a6fb196c93584fd9e2f784b', 'top7_basket.json': '622870e683162a30656356cfa493368b5498505c1f8eef435be2cc032ca8cb78'}
 RAW = 'https://raw.githubusercontent.com/KBoulanger/Roth_sp500-ma-alert/'
 
 def verified_bundle(repo=None,cache=None):

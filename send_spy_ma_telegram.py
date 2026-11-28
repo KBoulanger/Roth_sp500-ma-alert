@@ -137,6 +137,25 @@ def xnyse_calendar():
     return xcals.get_calendar("XNYS")
 
 
+
+def _rebalance_countdown(session):
+    """Rule A reminder window: every session from 15 Dec to the year's last close.
+    Returns {'rebalance_days_left': trading days after this session until the last
+    close of the year (0 on that day), 'rebalance_last_close': that date} or {}."""
+    s = pd.Timestamp(session).normalize()
+    if s.month != 12 or s.day < 15:
+        return {}
+    try:
+        cal = xnyse_calendar()
+        end = min(pd.Timestamp(year=s.year, month=12, day=31), cal.last_session)
+        sessions = cal.sessions_in_range(min(s, end), end)
+    except Exception:
+        return {}  # a reminder line must never stop the report
+    if len(sessions) == 0 or pd.Timestamp(sessions[-1]).month != 12:
+        return {}
+    return {'rebalance_days_left': len(sessions) - 1,
+            'rebalance_last_close': pd.Timestamp(sessions[-1]).date()}
+
 def latest_completed_market_session(current_et, grace_minutes=15):
     """Most recent XNYS session whose official close is at least `grace` old.
 
@@ -1888,7 +1907,7 @@ def main(current_et=None, *, dry_run=False, persist=True, monitor_mode=False, da
         'unemployment_revised': unemployment_line == UNEMPLOYMENT_REVISED_LINE,
         'missing': [k for k in ('SPY', 'QQQ') if not health.get(k)],
         'extra_notes': ([basket_note] if basket_note else []) + top7_preliminary_notes,
-        'rebalance_tomorrow': xnyse_calendar().next_session(pd.Timestamp(expected_session)).year != pd.Timestamp(expected_session).year})
+        **_rebalance_countdown(expected_session)})
     if force_partial:
         short_text = "⚠️ FORCED INCOMPLETE-DATA DIAGNOSTIC — do not act on this.\n" + short_text
     if not dry_run: print(text)
