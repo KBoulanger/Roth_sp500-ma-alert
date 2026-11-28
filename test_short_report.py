@@ -198,6 +198,17 @@ class RuleABTests(unittest.TestCase):
         out, _ = run_case('entry')
         self.assertNotIn('Rule A', unescape(out['short_text']))  # 27 Nov: outside the window
 
+    def test_brokerage_exit_switch(self):
+        import datetime as dt
+        self.assertEqual(bot.brok_top7_params('2026-12-31')['E_vol'], 25)
+        self.assertEqual(bot.brok_top7_params('2026-12-31')['vol_thr'], 0.45)
+        p = bot.brok_top7_params('2027-01-04')
+        self.assertEqual((p['vol_thr'], p['E_vol'], p['E_ma'], p['R_re'], p['ma_exit'], p['ma_re']), (0.40, 10, 50, 5, 300, 100))
+        on = sr.build_short_report(ctx(rebalance_days_left=3, rebalance_last_close=dt.date(2026, 12, 31), brok_exit_switch=True))
+        self.assertIn('brokerage exits like the Roth (Nasdaq volatility 40% for 10 days', on)
+        off = sr.build_short_report(ctx(rebalance_days_left=3, rebalance_last_close=dt.date(2026, 12, 31)))
+        self.assertNotIn('exits like the Roth', off)
+
     def test_wash_window_end_mentions_switching_back(self):
         text = sr.build_short_report(ctx(losses=[{'symbol': 'MU', 'date': '2026-10-29'}]))
         self.assertIn('switch any Rule B stand-in back to MU', text)

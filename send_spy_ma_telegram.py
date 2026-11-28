@@ -400,6 +400,17 @@ BROK_TOP7_PARAMS = {
     "ma_exit": 300, "E_ma": 50, "ma_re": 100, "R_re": 5,
     "vol_thr": 0.45, "E_vol": 25, "ur_thr": 0.1,
 }
+# 2026-11-28 (owner-approved): from the January 2027 rebalance the brokerage uses the Roth's exit speed
+# (Nasdaq 30-day vol >= 40% for 10 days). Why: BROK_A (45%/25) sits next to a drawdown cliff (one notch
+# slower -> -85% to -94% max DD) and 40%/10 is better at $400k, $1M and $1M+surtax tax rates.
+# Starts in January so a December exit cannot turn this year's basket gains short-term.
+BROK_TOP7_PARAMS_FROM_2027 = dict(BROK_TOP7_PARAMS, name="BROK_40_10", vol_thr=0.40, E_vol=10)
+BROK_TOP7_SWITCH_DATE = date(2027, 1, 1)
+
+
+def brok_top7_params(session):
+    """Brokerage Top-7 breaker parameters in force for a session date."""
+    return BROK_TOP7_PARAMS_FROM_2027 if pd.Timestamp(session).date() >= BROK_TOP7_SWITCH_DATE else BROK_TOP7_PARAMS
 # Runup ratchet — ROTH ONLY (added 2026-08-14). Third exit path on the Top-7 Roth sleeve.
 # Arms when the Top-7 basket is >= +ARM_GAIN vs its January baseline; fires when it closes
 # >= STOP_DROP below its post-arm high; then locked out until the next January rebalance.
@@ -1523,9 +1534,10 @@ def main(current_et=None, *, dry_run=False, persist=True, monitor_mode=False, da
         roth_top7_st["state"] = "defensive"
         roth_top7_st["reentry_streak"] = 0
         roth_top7_st["_ratchet_locked"] = True
+    BROK_P = brok_top7_params(expected_session)
     brok_top7_st = walk_dasym_state(spy_close, sma300, sma100, vol30,
-                                     BROK_TOP7_PARAMS["vol_thr"], BROK_TOP7_PARAMS["E_vol"],
-                                     BROK_TOP7_PARAMS["E_ma"], BROK_TOP7_PARAMS["R_re"])
+                                     BROK_P["vol_thr"], BROK_P["E_vol"],
+                                     BROK_P["E_ma"], BROK_P["R_re"])
     brok_top7_st["_unrate_high"] = un_flag_01
     spy_lev_roth_st = walk_lev_state(spy_close, sma300, spy_vol20,
                                       SPY_LEV_ROTH_PARAMS["vol_thr"],
@@ -1563,9 +1575,9 @@ def main(current_et=None, *, dry_run=False, persist=True, monitor_mode=False, da
     new_state["top7_brok"] = {
         "label": "Top-7 (Brok)", "state": brok_top7_st["state"],
         "position": top7_position(brok_top7_st),
-        "paths": [("vol", brok_top7_st["vol_streak"], BROK_TOP7_PARAMS["E_vol"]),
-                  ("MA",  brok_top7_st["ma_streak"],  BROK_TOP7_PARAMS["E_ma"])],
-        "reentry_streak": brok_top7_st["reentry_streak"], "reentry_threshold": BROK_TOP7_PARAMS["R_re"],
+        "paths": [("vol", brok_top7_st["vol_streak"], BROK_P["E_vol"]),
+                  ("MA",  brok_top7_st["ma_streak"],  BROK_P["E_ma"])],
+        "reentry_streak": brok_top7_st["reentry_streak"], "reentry_threshold": BROK_P["R_re"],
     }
     new_state["spy_lev_roth"] = {
         "label": "SPY Leveraged (Roth)", "state": spy_lev_roth_st["state"],
@@ -1781,14 +1793,14 @@ def main(current_et=None, *, dry_run=False, persist=True, monitor_mode=False, da
     lines.append("━━━━━━━━━━━━━━━━━━")
     lines.append("")
     if nasdaqcom_signal_fresh:
-        lines.extend(render_top7_section("Brok", BROK_TOP7_PARAMS, brok_top7_st, spy_first_date,
+        lines.extend(render_top7_section("Brok", BROK_P, brok_top7_st, spy_first_date,
                                           unrate_failed=unrate_failed,
                                           flipped_today=("top7_brok" in flipped),
                                           prev_position=flipped.get("top7_brok"),wash_warnings=top7_warnings.get(new_state["top7_brok"]["label"])))
         if brok_watch is not None:
             lines.extend(render_big_year_watch(brok_watch))
     else:
-        lines.extend(render_guarded_state_section("Top-7 (Brok) — BROK_A", new_state.get("top7_brok", {}), "TOP-7 STOCKS"))
+        lines.extend(render_guarded_state_section(f"Top-7 (Brok) — {BROK_P['name']}", new_state.get("top7_brok", {}), "TOP-7 STOCKS"))
     lines.append("")
     lines.extend(render_lev_section("SPY Leveraged (Brok)", SPY_LEV_BROK_PARAMS, spy_lev_brok_st,
                                      spy_first_date,
@@ -1886,7 +1898,7 @@ def main(current_et=None, *, dry_run=False, persist=True, monitor_mode=False, da
     from short_report import preliminary_top7_notes
     top7_preliminary_notes = preliminary_top7_notes(
         vol30_v if (nasdaq_preliminary and nasdaqcom_signal_fresh) else None,
-        {"Roth": ROTH_TOP7_PARAMS["vol_thr"], "brokerage": BROK_TOP7_PARAMS["vol_thr"]})
+        {"Roth": ROTH_TOP7_PARAMS["vol_thr"], "brokerage": BROK_P["vol_thr"]})
     def _top7_key_part(key):
         e = new_state.get(key, {}); pend = e.get('pending_order') or {}
         return (f"{key}={e.get('signal_position') or e.get('position')}"
@@ -1907,7 +1919,8 @@ def main(current_et=None, *, dry_run=False, persist=True, monitor_mode=False, da
         'unemployment_revised': unemployment_line == UNEMPLOYMENT_REVISED_LINE,
         'missing': [k for k in ('SPY', 'QQQ') if not health.get(k)],
         'extra_notes': ([basket_note] if basket_note else []) + top7_preliminary_notes,
-        **_rebalance_countdown(expected_session)})
+        **_rebalance_countdown(expected_session),
+        'brok_exit_switch': 0 < (BROK_TOP7_SWITCH_DATE - pd.Timestamp(expected_session).date()).days <= 31})
     if force_partial:
         short_text = "⚠️ FORCED INCOMPLETE-DATA DIAGNOSTIC — do not act on this.\n" + short_text
     if not dry_run: print(text)

@@ -225,7 +225,8 @@ def build_short_report(ctx):
         last_txt = f"{last.day} {last.strftime('%b')}" if last else 'the last close of the year'
         when = ("today was the year's last close" if left == 0 else
                 f"{left} trading day{'s' if left != 1 else ''} until the year's last close ({last_txt})")
-        watch.append(f"Top-7 January rebalance: {when}. Rule A: for stocks staying in the basket, only trim or top up to the new weight; don't sell and rebuy them, even if you trade early. Rule B applies to every Roth buy.")
+        watch.append(f"Top-7 January rebalance: {when}. Rule A: for stocks staying in the basket, only trim or top up to the new weight; don't sell and rebuy them, even if you trade early. Rule B applies to every Roth buy."
+                     + (" From the first January session the brokerage exits like the Roth (Nasdaq volatility 40% for 10 days, was 45% for 25)." if ctx.get('brok_exit_switch') else ""))
     notes += list(ctx.get('extra_notes') or [])
     defensive_move = any((' buy IEF' in x or ' buy USFR' in x or ' buy SP500' in x) for x in trades)
     if ctx.get('unemployment_revised') and defensive_move:
