@@ -732,6 +732,11 @@ def telegram_chunks(text,limit=3900):
 
 
 def send_telegram(bot_token, chat_id, text):
+    # 2026-11-30: Kyle retired the daily Telegram message; the Claude 4:03 PM
+    # monitor is his alert channel. This job still runs to keep state.json current.
+    if os.environ.get("TELEGRAM_SILENT", "").lower() == "true":
+        print("TELEGRAM_SILENT: message not sent\n" + text)
+        return []
     url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
     responses=[]
     for chunk in telegram_chunks(text):

@@ -1,5 +1,13 @@
 # Changes
 
+## 2026-11-30 — Daily Telegram message retired (owner-approved; no rule change)
+
+- The GitHub Action still runs every weekday and still commits state.json (the Claude 4:03 PM monitor reads it),
+  but `TELEGRAM_SILENT=true` stops the daily Telegram report. The "BOT FAILURE" Telegram alert still sends,
+  because a failed run means state.json was not updated.
+- Kyle's alert channel is now the Claude scheduled monitor (push notification). Signals, rules and state are unchanged.
+- The live monitor pins revision f854177 for code, so this commit does not change any trade instruction.
+
 ## 2026-11-28 — Top-7 BROKERAGE exit speed 40%/10 from 30 Nov 2026 (owner-approved)
 
 - From sessions on/after 2026-11-28 (first live session 30 Nov) the brokerage Top-7 breaker uses Nasdaq 30-day vol >= 40% for
