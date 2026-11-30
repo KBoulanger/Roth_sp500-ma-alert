@@ -1,7 +1,7 @@
 {
   "purpose": "Offline review only; Claude must merge and re-pin production revision and hashes",
   "files": {
-    "send_spy_ma_telegram.py": "83ab05ace78907c4d32ed1c7ec5326d23fb4b85cc986d0c8fbc06149834cf8ca",
+    "send_spy_ma_telegram.py": "f7c25428f76d4580b5e7c0e922aa41bd9176785d52f947061fac41218f6ca6e8",
     "short_report.py": "619bdbb33afec3ab8d180dc7108e57b0b79b81e57599c07f13c2dd88b8303fd3",
     "joint_strategy.py": "883aa31a949d3877715688f1579b46aebd5253a197853182c8af14fae490fb3b",
     "joint_runtime.py": "25925a537fcd93e23f18b60b6749134a2f4951903290bfac72cfd77c7aee0d75",

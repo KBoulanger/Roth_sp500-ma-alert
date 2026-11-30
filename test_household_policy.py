@@ -349,6 +349,21 @@ class HouseholdTests(unittest.TestCase):
         trades,checks=sr._lev_trades('TQQQ',model,set())
         self.assertEqual((trades,checks),([],[]))
 
+    def test_legacy_pending_index_names_migrate_without_fund_swap(self):
+        b=future_bundle();state={'top7_brok':{'state':'defensive','position':'TOP-7 STOCKS',
+            'pending_order':{'sell':'TOP-7 STOCKS','buy':'SP500','signal_date':'2026-11-27'}}}
+        out=run_bundle(b,state=state)
+        self.assertEqual(out['state']['top7_brok']['actual_position'],'VTI')
+        self.assertNotIn('sell SP500',out['short_text'])
+        self.assertEqual(state['top7_brok']['pending_order']['buy'],'SP500')  # caller data not mutated
+
+    def test_old_empty_substitute_state_keeps_owner_dram_choice(self):
+        b=future_bundle();f=rt.load_facts()
+        with patch.object(bot,'load_facts',return_value=f),patch.object(bot,'send_telegram'),patch.object(bot,'save_state'),contextlib.redirect_stdout(io.StringIO()):
+            out=bot.main(pd.Timestamp(b['clock']).to_pydatetime(),dry_run=True,persist=False,
+                data_bundle=b,state_override={'substitutes':{}})
+        self.assertEqual(out['facts']['substitutes']['MU'],'DRAM')
+
     def test_short_order_precedes_watch(self):
         text=sr.build_short_report({'date':'2026-12-01','top7':[{'label':'Top-7 (Roth)','pending':{'sell':'VOO','buy':'TOP-7 STOCKS'}}],
              'household_watch':['No MU buys in Roths/HSA until 2027-01-31']})

@@ -79,7 +79,7 @@ def main(mode='post',argv=None):
         with urllib.request.urlopen(RAW+'main/state.json',timeout=30) as response:state=json.load(response)
     if not isinstance(state,dict):raise ValueError('State must be a JSON object')
     if not bundle or args.state_file:
-        facts['substitutes']=normalize_substitutes(state.get('substitutes',facts.get('substitutes',{})))
+        facts['substitutes']=normalize_substitutes({**facts.get('substitutes',{}),**state.get('substitutes',{})})
     if not bundle:facts=merge_observed_facts(facts,(state.get('_joint') or {}).get('observed_facts'))
     normalize_substitutes(state.get('substitutes',{}))
     now=pd.Timestamp(args.now or (bundle.get('clock') if bundle else pd.Timestamp.now(tz='America/New_York')))

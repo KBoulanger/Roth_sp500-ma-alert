@@ -1622,7 +1622,7 @@ def main(current_et=None, *, dry_run=False, persist=True, monitor_mode=False, da
     facts = facts_override if facts_override is not None else load_facts(
         export_file=os.environ.get('SPOUSE_RH_EXPORT'),
         extra_losses=json.loads(os.environ.get('HOUSEHOLD_LOSSES_JSON', '[]')))
-    if facts_override is None and 'substitutes' in prev:facts['substitutes']=dict(prev['substitutes'])
+    if facts_override is None and 'substitutes' in prev:facts['substitutes']={**facts.get('substitutes',{}),**prev['substitutes']}
     facts['substitutes']=normalize_substitutes(facts.get('substitutes',{}))
     new_state['substitutes']=dict(facts['substitutes'])
     if facts_override is None:
@@ -1691,6 +1691,9 @@ def main(current_et=None, *, dry_run=False, persist=True, monitor_mode=False, da
             for entry in (prev.get(key, {}), new_state.get(key, {})):
                 for field in ('position', 'actual_position', 'signal_position'):
                     if field in entry: entry[field] = holding_name(entry[field], retirement)
+                pending = entry.get('pending_order') or {}
+                for field in ('sell', 'buy'):
+                    if field in pending: pending[field] = holding_name(pending[field], retirement)
             if (key == 'top7_roth' and int((_cfg or {}).get('year', expected_session.year)) == 2026
                     and (prev.get(key, {}).get('ratchet_fired') or prev.get(key, {}).get('ratchet_locked'))):
                 prev[key] = dict(prev.get(key, {}), position='TOP-7 STOCKS', actual_position='TOP-7 STOCKS')
