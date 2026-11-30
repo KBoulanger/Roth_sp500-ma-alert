@@ -1,7 +1,7 @@
 """Read-only midday MOC preview using the identical verified post-close engine."""
 from pathlib import Path
 import hashlib,sys
-EXPECTED_MONITOR_SHA256 = '7a5846b0c35f3bacdf50b251a70eac4352c60a0351d874b1c869081be5fd74d3'
+EXPECTED_MONITOR_SHA256 = '8f6035ffcef6f40e1cbbe9c9f3f869ffd2720f85614097e559e611105a3e12b1'
 path=Path(__file__).with_name('monitor.py')
 if not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest()!=EXPECTED_MONITOR_SHA256:
     print('DATA NOT READY: monitor.py integrity mismatch; no trade instruction.');sys.exit(2)

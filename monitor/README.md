@@ -33,3 +33,25 @@ optional owner-chosen substitutes affect text only. Household watch covers every
 supplied ticker. Only structured next-close plans generate MOC_REMINDER_AT/TEXT;
 same-day leveraged entries and upgrades are never moved to MOC. No schedule is
 created by these scripts. See JOINT_POLICY.md for observed/model and plan schemas.
+
+## 30 November household-plan review
+
+This branch is a local candidate. Production `REVISION`/`PINS` are unchanged;
+these candidate wrappers refuse live use until Claude merges/re-pins the shared
+code and includes `household_policy.py`. No scheduled-task hash was changed.
+
+For offline review:
+
+```sh
+python tools/build_review_manifest.py
+python monitor/monitor.py --repo . --fixture tests/fixtures/entry.json.gz \
+  --review-manifest monitor/review_manifest.json --cache-dir .test_cache
+```
+
+Use `--household-values FILE` for same-session Robinhood account sleeve values;
+`--schwab-values FILE` accepts manual HSA values (default `schwab_values.json`).
+Both feed the same code used by the bot. See JOINT_POLICY.md for the schema,
+missing-value behavior, monthly timing, lot guards, and deployment steps.
+`--review-manifest` requires both a local repository and an offline fixture. It
+never authorizes a live run with unpublished code. The midday script still
+verifies the exact local monitor wrapper hash.

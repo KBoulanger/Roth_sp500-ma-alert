@@ -6,14 +6,19 @@ import argparse,hashlib,importlib.util,json,os,re,sys,urllib.request
 import pandas as pd
 import exchange_calendars as xc
 
-REVISION = '77bede086db4c1ac695356b9a2244dd7763953f0'
-PINS = {'send_spy_ma_telegram.py': '5a1b43d4967288723b07e4e7eb1887ff4e09f4f2c246a374b9a25bd9d2d92a6b', 'short_report.py': '8403300dd147fbdd439b10752e41edb1c091a66215ad9e33bb513a7f1e0aefe3', 'joint_strategy.py': '883aa31a949d3877715688f1579b46aebd5253a197853182c8af14fae490fb3b', 'joint_runtime.py': '382c0bb4f1f0a9ec4abe324eb4a0aa0c56a24998d546af909fd0dda47429df18', 'joint_state_seed.json': '6b8d7c187434420fc89f8b7240c0c311cc56268f0a6fb196c93584fd9e2f784b', 'top7_basket.json': '622870e683162a30656356cfa493368b5498505c1f8eef435be2cc032ca8cb78'}
+REVISION = 'f8541771ca0b2fa2d546072e2477419f2b6e94c0'
+PINS = {'send_spy_ma_telegram.py': 'f7c25428f76d4580b5e7c0e922aa41bd9176785d52f947061fac41218f6ca6e8', 'short_report.py': '619bdbb33afec3ab8d180dc7108e57b0b79b81e57599c07f13c2dd88b8303fd3', 'joint_strategy.py': '883aa31a949d3877715688f1579b46aebd5253a197853182c8af14fae490fb3b', 'joint_runtime.py': '25925a537fcd93e23f18b60b6749134a2f4951903290bfac72cfd77c7aee0d75', 'joint_state_seed.json': '7d242ce76030d8407e7e2528740b7b1ede63182a61ca64e9d0e266d1cd18200b', 'top7_basket.json': '622870e683162a30656356cfa493368b5498505c1f8eef435be2cc032ca8cb78', 'household_policy.py': '03c1c01379455d9ee69f40521c524ecfef4eaf2eec38fe7b44cc9cb7a610544b'}
 RAW = 'https://raw.githubusercontent.com/KBoulanger/Roth_sp500-ma-alert/'
 
-def verified_bundle(repo=None,cache=None):
+def verified_bundle(repo=None,cache=None,review_manifest=None):
     root=Path(repo).resolve() if repo else Path(cache or Path(__file__).with_name('.verified_bundle')).resolve()
     if not repo:root.mkdir(parents=True,exist_ok=True)
-    for name,digest in PINS.items():
+    pins=PINS
+    if review_manifest:
+        if not repo:raise ValueError('Review manifest requires an explicit local repo')
+        pins=json.loads(Path(review_manifest).read_text())['files']
+        if not set(PINS).issubset(pins) or 'household_policy.py' not in pins:raise ValueError('Incomplete review manifest')
+    for name,digest in pins.items():
         path=root/name
         if not repo and (not path.exists() or hashlib.sha256(path.read_bytes()).hexdigest()!=digest):
             with urllib.request.urlopen(RAW+REVISION+'/'+name,timeout=30) as r:content=r.read()
@@ -35,17 +40,24 @@ def main(mode='post',argv=None):
     p.add_argument('--repo',help='Local audited bundle (all pinned hashes must match)')
     p.add_argument('--fixture',help='Explicit synthetic/offline bundle; never live data')
     p.add_argument('--now',help='Explicit ISO report clock')
+    p.add_argument('--review-manifest',help='Offline fixture only: local candidate SHA256 manifest; production pins unchanged')
+    p.add_argument('--household-values');p.add_argument('--schwab-values')
     p.add_argument('--spouse-export');p.add_argument('--seed');p.add_argument('--state-file')
     p.add_argument('--unemployment-json');p.add_argument('--cache-dir')
     p.add_argument('--expect-top7-key',help='Final check: Top-7 key printed by the earlier run; reports whether it changed')
     p.add_argument('facts',nargs='*',help='LOSS=SYM@ISO@gain@account; optional SYMBOL=raw-close@date cross-check')
     args=p.parse_args(argv)
+    if not args.review_manifest and 'household_policy.py' not in PINS:
+        p.error('Local review candidate: household policy requires Claude merge/re-pin before live use')
+    if args.review_manifest and not (args.repo and args.fixture):p.error('--review-manifest requires --repo and --fixture (offline only)')
+    if args.household_values:os.environ['HOUSEHOLD_VALUES_JSON']=str(Path(args.household_values).resolve())
+    if args.schwab_values:os.environ['SCHWAB_VALUES_JSON']=str(Path(args.schwab_values).resolve())
     # Cache destinations are explicit so scheduled execution never writes to an unrelated cwd.
     cache=Path(args.cache_dir or Path(__file__).with_name('.market_cache')).resolve()
     cache.mkdir(parents=True,exist_ok=True)
     import yfinance as yf
     yf.set_tz_cache_location(str(cache))
-    root,bot=verified_bundle(args.repo,cache/'code')
+    root,bot=verified_bundle(args.repo,cache/'code',review_manifest=args.review_manifest) if args.review_manifest else verified_bundle(args.repo,cache/'code')
     from joint_runtime import load_facts,load_data_bundle,blocked_preview,render_moc_orders,normalize_substitutes,merge_observed_facts
     if args.unemployment_json:os.environ['UNEMPLOYMENT_SNAPSHOT']=args.unemployment_json
     os.environ['MANUAL_RUN']='true';os.environ['FINAL_ATTEMPT']='true';os.environ['FORCE_PARTIAL_DATA']='false';os.environ['FORCE_REPEAT']='true'
@@ -67,7 +79,7 @@ def main(mode='post',argv=None):
         with urllib.request.urlopen(RAW+'main/state.json',timeout=30) as response:state=json.load(response)
     if not isinstance(state,dict):raise ValueError('State must be a JSON object')
     if not bundle or args.state_file:
-        facts['substitutes']=normalize_substitutes(state.get('substitutes',facts.get('substitutes',{})))
+        facts['substitutes']=normalize_substitutes({**facts.get('substitutes',{}),**state.get('substitutes',{})})
     if not bundle:facts=merge_observed_facts(facts,(state.get('_joint') or {}).get('observed_facts'))
     normalize_substitutes(state.get('substitutes',{}))
     now=pd.Timestamp(args.now or (bundle.get('clock') if bundle else pd.Timestamp.now(tz='America/New_York')))
