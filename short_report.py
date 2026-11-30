@@ -47,6 +47,8 @@ def _lev_trades(sleeve, result, moc_accounts):
     traded_today = {e.get('account') for e in result.get('events', [])}
     observed = result.get('observed') or {}
     for code, key, label in (('B', 'brokerage', 'Brokerage'), ('R', 'roth', 'Roth')):
+        if code in (result.get('holding_exceptions') or {}):
+            continue  # owner hold exception; no full-position exit or mismatch prompt
         target = result['model_accounts'][code]['holding']
         actual = (observed.get(key) or {}).get('holding')
         if (sleeve, label) in moc_accounts:
@@ -79,7 +81,8 @@ def _lev_watch(sleeve, result, m):
     three, two = LEVERAGED[sleeve]
     models = result['model_accounts']
     holding = {c: models[c]['holding'] for c in ('R', 'B')}
-    invested = any(h in (three, two) for h in holding.values())
+    exceptions=result.get('holding_exceptions') or {}
+    invested = any(h in (three, two) for c,h in holding.items() if c not in exceptions)
     idx = m['index']; gap = m['price'] / m['ma'] - 1.0
     vol_pts = (m['vol'] - m['cap']) * 100.0
     avg = f"{m['ma_days']}-day average"
@@ -95,7 +98,7 @@ def _lev_watch(sleeve, result, m):
             out.append(f"{sleeve} could exit soon: " + "; ".join(bits) + ".")
         meta_b = (result.get('signal_meta') or {}).get('brokerage') or {}
         fails = int(meta_b.get('failing_closes') or 0)
-        if sleeve == 'TQQQ' and holding['B'] == three and 0 < fails < 4:
+        if sleeve == 'TQQQ' and 'B' not in exceptions and holding['B'] == three and 0 < fails < 4:
             out.append(f"Brokerage TQQQ: failing close {fails} of 4. It sells on the 4th.")
     else:
         if gap >= -NEAR_MA and vol_pts <= NEAR_VOL_PTS:
@@ -198,6 +201,8 @@ def build_short_report(ctx):
         t, c = _lev_trades(sleeve, result, moc_accounts)
         trades += t; checks += c
         watch += _lev_watch(sleeve, result, (ctx.get('lev_metrics') or {}).get(sleeve))
+        for exception in (result.get('holding_exceptions') or {}).values():
+            watch.append(f"Katelyn taxable keeps {exception['quantity']:g} {exception['symbol']} — owner exception; no signal exit instruction.")
     for order in moc_orders:
         if order.get('sleeve') not in LEVERAGED:
             continue  # Top-7 orders come from the pending-order record below
@@ -212,9 +217,11 @@ def build_short_report(ctx):
             trades += [x for x in (ctx.get('top7_warnings') or {}).get(entry['label'], []) if x]
     for entry in ctx.get('top7') or []:
         watch += _top7_watch(entry, ctx.get('ratchet'), ctx.get('arm_gain') or 0.60)
-    if any(e.get('guarded') for e in ctx.get('top7') or []):
+    if any(e.get('guarded') and not str(e.get('guard_reason', '')).startswith('Rule ') for e in ctx.get('top7') or []):
         notes.append("Top-7 not checked yet (final Nasdaq data arrives after 5:15 PM).")
-    watch += _wash_watch(ctx.get('losses'), today)
+    from household_policy import unabsorbed_losses
+    watch += _wash_watch(unabsorbed_losses(ctx['facts'], today) if ctx.get('facts') else ctx.get('losses'), today)
+    watch += ctx.get('household_watch') or []
     if ctx.get('joint_error'):
         notes.append("⚠️ Leveraged plans not checked: " + str(ctx['joint_error']))
     for name in ctx.get('missing') or []:
@@ -227,7 +234,9 @@ def build_short_report(ctx):
                 f"{left} trading day{'s' if left != 1 else ''} until the year's last close ({last_txt})")
         watch.append(f"Top-7 January rebalance: {when}. Rule A: for stocks staying in the basket, only trim or top up to the new weight; don't sell and rebuy them, even if you trade early. Rule B applies to every Roth buy."
                      + (" From the first January session the brokerage exits like the Roth (Nasdaq volatility 40% for 10 days, was 45% for 25)." if ctx.get('brok_exit_switch') else ""))
-    notes += list(ctx.get('extra_notes') or [])
+    extra = list(ctx.get('extra_notes') or [])
+    rebalance_actions = [x for x in extra if x.startswith('REBALANCE:')]
+    notes += [x for x in extra if not x.startswith('REBALANCE:')]
     defensive_move = any((' buy IEF' in x or ' buy USFR' in x or ' buy SP500' in x) for x in trades)
     if ctx.get('unemployment_revised') and defensive_move:
         notes.append("Note: the IEF-or-not choice used revised unemployment figures (first-release unavailable).")
@@ -235,10 +244,13 @@ def build_short_report(ctx):
     head = _day(today) + ": "
     if trades:
         lines = [head + "TRADE TODAY"] + trades
+    elif rebalance_actions:
+        lines = [head + 'REBALANCE REVIEW.']
     elif watch or checks:
         lines = [head + "NO TRADES."]
     else:
         lines = [head + "NO TRADES. Nothing close."]
+    lines += rebalance_actions
     lines += ["⚠️ WATCH: " + x for x in watch]
     lines += ["⚠️ CHECK: " + x for x in checks]
     lines += notes

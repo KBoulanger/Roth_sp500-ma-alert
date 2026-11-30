@@ -9,6 +9,7 @@ from datetime import date,timedelta
 from pathlib import Path
 from html import escape
 import json,re
+from household_policy import active as household_active, unabsorbed_losses, purchase_blocks, sale_guard, values_from_export
 import numpy as np
 import pandas as pd
 from joint_strategy import StrategyData,POLICIES,SYMBOLS,replay_joint,defensive_holding
@@ -131,9 +132,25 @@ def load_facts(seed_file=SEED,export_file=None,extra_losses=()):
         x=deepcopy(x);x['symbol']=x['symbol'].upper();x['date']=et_date(x['date']).isoformat()
         _account_last4(x)
         if re.search(r'\d{6,}',str(x.get('account',''))):raise ValueError('Use only last four account digits')
-        key=(x['symbol'],x['date'],x.get('account_last4',x.get('account')))
+        identity=x.get('account_last4',x.get('account'))
+        identity=facts.get('taxable_account_aliases',{}).get(identity,identity)
+        identity=facts.get('merged_taxable_accounts',{}).get(identity,identity)
+        key=(x['symbol'],x['date'],identity)
+        prior=dedup.get(key,{})
+        # A repeated CLI loss receipt must not erase confirmed share evidence.
+        if prior.get('gain') is not None and prior.get('gain')==x.get('gain'):
+            x=dict(prior,**x)
         dedup[key]=x
     facts['taxable_loss_sales']=list(dedup.values());facts['notes']=list(facts.get('notes',[]))+notes
+    if export_file:
+        if 'household_values' in export:
+            facts['household_values'] = deepcopy(export['household_values'])
+        elif export.get('plan_values_complete') is True:
+            cfg=json.loads(Path(__file__).with_name('top7_basket.json').read_text())
+            values_export=dict(export,fetched_at=asof)
+            facts['household_values']=values_from_export(values_export,[h['ticker'] for h in cfg['holdings']],facts.get('substitutes',{}).values())
+        facts['household_positions'] = positions
+        facts['household_open_lots'] = lots
     return facts
 
 def snapshot_unemployment(path,on):
@@ -187,11 +204,35 @@ def evaluate_sleeve(sleeve,prices,index,unemp_delta,next_session,facts,start=Non
             actual=(sf or {}).get(key,{}).get('holding')
             if actual!=sleeve and open_wash_windows(sleeve,latest,facts.get('taxable_loss_sales',[])):
                 model['holding']=symbol2;model['household_purchase_blocked']=True
+    rmodel=result['model_accounts']['R']
+    actual=(sf or {}).get('roth',{}).get('holding')
+    if household_active(latest) and sleeve=='UPRO' and actual not in (symbol3,symbol2):
+        rmodel['holding']=defensive_holding(unemp_delta)
+        rmodel['dormant_sleeve']=True
+    if purchase_blocks(rmodel['holding'],latest,facts):
+        actual=(sf or {}).get('roth',{}).get('holding')
+        if actual!=rmodel['holding']:
+            rmodel['holding']=defensive_holding(unemp_delta)
+            rmodel['household_purchase_blocked']=True
+    for exception in facts.get('holding_exceptions',[]):
+        if not exception.get('enabled',True) or exception['sleeve']!=sleeve or latest<et_date(exception['start']):continue
+        item=result['observed'].get('brokerage',{})
+        if item.get('account_last4')!=exception['account_last4']:continue
+        if (item.get('as_of') or result['observed'].get('as_of') or '')<exception['start']:
+            item.update(holding=exception['symbol'],quantity=exception['quantity'],tax_cost_per_share=None,
+                        as_of=exception['start'],source=exception['source'])
+        if item.get('holding')==exception['symbol']:
+            result.setdefault('holding_exceptions',{})['B']=deepcopy(exception)
     return result
 
 def account_plan(result,account,facts):
     key='roth' if account=='R' else 'brokerage';label='Roth' if account=='R' else 'Brokerage';model=result['model_accounts'][account];observed=result['observed'];item=observed.get(key,{})
-    actual=item.get('holding');target=model['holding'];on=result['signal_date'];asof=observed.get('as_of')
+    actual=item.get('holding');target=model['holding'];on=result['signal_date'];asof=item.get('as_of',observed.get('as_of'))
+    exception=(result.get('holding_exceptions') or {}).get(account)
+    if exception:
+        return [f"{result['sleeve']} — {label}",f"OBSERVED {asof}: {actual}; owner-confirmed hold exception",
+                f"MODEL target at {on}: {target} (signal only)",
+                f"Katelyn taxable: keep {exception['quantity']:g} {exception['symbol']} — deliberate owner exception; no signal exit instruction."]
     if asof and asof>on:instruction=f'{label}: no current trade instruction — completed prices predate the observed snapshot'
     elif actual is None and observed:instruction=f'{label}: confirm current holding before acting; MODEL target {target}'
     elif actual==target:instruction=f'{label}: hold {target} (target matches the observed snapshot; confirm intervening fills)'
@@ -277,6 +318,11 @@ def render_moc_orders(orders,facts,on,cutoff,unemployment_line=None):
     if unemployment_line:lines.append(unemployment_line)
     if not orders:lines.append('No model market-on-close instruction is due. Same-day leveraged entries/swaps are not MOC orders.')
     for o in orders:
+        if o.get('sleeve')=='Top-7' and 'roth' not in o['account'].lower() and o.get('sell')=='TOP-7 STOCKS':
+            guards=[sale_guard(dict(lot,date=str(on)),facts,'3') for lot in facts.get('top7_sale_lots',[])]
+            guards=[g for g in guards if g]
+            if guards:
+                lines.extend(guards);continue
         lines.extend(render_order(o['account'],o['sell'],o['buy'],'next-session MOC',facts.get('taxable_loss_sales',[]),on))
         if o.get('sleeve')=='Top-7' and o['buy']=='TOP-7 STOCKS':
             role='roth' if 'roth' in o['account'].lower() else 'brokerage'
@@ -290,12 +336,13 @@ def render_moc_orders(orders,facts,on,cutoff,unemployment_line=None):
 def cached_observed_facts(facts):
     """Retain dated observations, not model fills or account sizes, in public bot state."""
     out=deepcopy(facts)
+    for field in ('household_values','household_positions','household_open_lots','rebalance_sales','top7_sale_lots'):
+        out.pop(field,None)  # session-specific values/proposals must be supplied fresh
     for item in out.get('sleeves',{}).values():
         for key in ['roth','brokerage']:
             item.get(key,{}).pop('quantity',None)
     for field in ['taxable_loss_sales','retirement_purchases']:
         for item in out.get(field,[]):
-            item.pop('quantity',None)
             if 'gain' in item:item['gain']=None;item['classification']='loss'
     return out
 
@@ -307,17 +354,23 @@ def merge_observed_facts(current,cached):
         if item.get('as_of','')>out.get('sleeves',{}).get(sleeve,{}).get('as_of',''):
             out.setdefault('sleeves',{})[sleeve]=deepcopy(item)
     losses={}
-    for item in list(current.get('taxable_loss_sales',[]))+list(cached.get('taxable_loss_sales',[])):
+    for item in list(cached.get('taxable_loss_sales',[]))+list(current.get('taxable_loss_sales',[])):
         losses[item['symbol'],item['date'],item.get('account_last4',item.get('account'))]=item
     out['taxable_loss_sales']=list(losses.values());return out
 
 
 def top7_buy_warnings(account,tickers,on,facts,account_id=None,taxable=None):
     """Text only. Never replace a basket constituent or alter a signal/weight."""
-    retirement=(taxable is False) or 'roth' in account.lower() or 'ira' in account.lower()
+    retirement=(taxable is False) or 'roth' in account.lower() or 'ira' in account.lower() or 'hsa' in account.lower()
     on=et_date(on);lines=[];mapping={str(k).upper():str(v).strip() for k,v in facts.get('substitutes',{}).items() if v}
     for ticker in tickers:
-        ticker=ticker.upper();hits=open_wash_windows(ticker,on,facts.get('taxable_loss_sales',[]))
+        ticker=ticker.upper();hits=open_wash_windows(ticker,on,unabsorbed_losses(facts,on))
+        blocks=purchase_blocks(ticker,on,facts) if retirement else []
+        if blocks:
+            safe=max([b['safe_date'] for b in blocks]+[(et_date(x['date'])+timedelta(days=31)).isoformat() for x in hits])
+            choice=mapping.get(ticker)
+            lines.append(f"RULE B: don't buy {ticker} in Roths/HSA before {safe} — planned/confirmed household loss window; keep existing shares" + (f"; saved stand-in: {choice}." if choice else '.'))
+            continue
         if not hits:continue
         if retirement:
             latest=max(hits,key=lambda x:et_date(x['date']));safe=(et_date(latest['date'])+timedelta(days=31)).isoformat()
@@ -359,6 +412,9 @@ def top7_rebalance_warnings(facts):
             if 0<=distance<=30 and key not in seen:
                 seen.add(key);verb='planned taxable loss sale' if s.get('planned') else 'taxable loss sale'
                 lines.append(f"WASH-SALE WARNING: {s['symbol']} {verb} on {s['date']} is within 30 days after a Roth/IRA buy on {p['date']}. The Roth purchase counts in the BEFORE window and would permanently lose that loss.")
+    for sale in sales:
+        guard=sale_guard(sale,facts,'3') if sale.get('planned') else None
+        if guard:lines.append(guard)
     return lines
 
 

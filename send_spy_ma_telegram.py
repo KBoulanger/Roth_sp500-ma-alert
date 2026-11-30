@@ -79,6 +79,7 @@ Built on 2026-04-26 final (sha256 fdad9c62ebd9...) with the following changes:
     in the first half only.
 """
 
+from copy import deepcopy
 import os
 import json
 import pandas as pd
@@ -865,10 +866,13 @@ def load_basket_config(path, today):
     if not os.path.exists(path):
         return None, f"basket config {path} missing — ratchet DISABLED"
     try:
-        cfg = json.load(open(path))
+        cfg = json.loads(Path(path).read_text())
     except Exception as e:
         return None, f"basket config unreadable ({e}) — ratchet DISABLED"
-    if int(cfg.get("year", 0)) != today.year:
+    allowed_years = {today.year}
+    if today.month == 12 and today.day >= 22:
+        allowed_years.add(today.year + 1)  # only an explicitly supplied next basket
+    if int(cfg.get("year", 0)) not in allowed_years:
         return None, (f"basket config is for {cfg.get('year')} but it is {today.year} — "
                       f"ratchet DISABLED until re-seeded (see reseed_note in the file)")
     hs = cfg.get("holdings") or []
@@ -1003,7 +1007,7 @@ def render_top7_section(label_prefix, params, st, fallback_first_date, unrate_fa
     if st["state"] == "invested":
         target = "TOP-7 STOCKS"
     else:
-        target = "IEF" if st["_unrate_high"] else "SP500"
+        target = "IEF" if st["_unrate_high"] else ("VOO" if "Roth" in label_prefix else "VTI")
         if unrate_failed:
             target = f"{target} ⚠️"
     if flipped_today and prev_position and prev_position != target:
@@ -1044,7 +1048,7 @@ def render_top7_section(label_prefix, params, st, fallback_first_date, unrate_fa
     if unrate_failed:
         lines.append("<u>Defensive routing</u>: ⚠️ <b>UNRATE FETCH FAILED</b> — defensive routing not confirmed; no new instruction.")
     else:
-        lines.append(f"<u>Defensive routing</u>: ΔUNRATE_3mo &gt; {params['ur_thr']}pp → IEF, else → SP500")
+        lines.append(f"<u>Defensive routing</u>: ΔUNRATE_3mo &gt; {params['ur_thr']}pp → IEF, else → {'VOO' if 'Roth' in label_prefix else 'VTI'}")
     lines.append(_format_days_in_strategy(target, st, fallback_first_date, flipped_today, prev_position))
     return lines
 
@@ -1088,7 +1092,8 @@ def render_guarded_state_section(title, state_entry, default_position="prior pos
     reason = state_entry.get("data_guarded", "Required data stale; state retained until native data refreshes")
     actual = state_actual_position(state_entry) or default_position
     signal = state_signal_position(state_entry) or actual
-    lines.append(f"⚠️ <b>DATA STALE — state retained</b>: {reason}")
+    status = "WASH-SALE HOLD" if str(reason).startswith("Rule ") else "DATA STALE — state retained"
+    lines.append(f"⚠️ <b>{status}</b>: {reason}")
     lines.append(f"➤ <b>HOLD: {actual}</b>")
     if signal != actual:
         lines.append(f"Latest retained signal target: {signal}")
@@ -1497,9 +1502,11 @@ def main(current_et=None, *, dry_run=False, persist=True, monitor_mode=False, da
                 expected_session, {"Top-7 basket": _nav_latest}):
             basket_gap = RuntimeError(
                 f"required session {expected_session} is not available for the Top-7 basket")
-        ratchet = walk_ratchet_state(_nav, TOP7_RATCHET_PARAMS["arm_gain"],
-                                     TOP7_RATCHET_PARAMS["stop_drop"])
-        if basket_gap is not None:
+        from household_policy import ratchet_applies
+        ratchet_enabled = ratchet_applies(expected_session, _cfg["year"])
+        ratchet = (walk_ratchet_state(_nav, TOP7_RATCHET_PARAMS["arm_gain"],
+                                     TOP7_RATCHET_PARAMS["stop_drop"]) if ratchet_enabled else None)
+        if basket_gap is not None and ratchet_enabled:
             # The ratchet never un-fires within a year, so once it has fired on the
             # complete history, later missing prices cannot change the Roth signal.
             # Earlier scheduled attempts still wait for the data; only the final
@@ -1520,15 +1527,21 @@ def main(current_et=None, *, dry_run=False, persist=True, monitor_mode=False, da
         if _split_notes:
             ratchet_warn = "; ".join(_split_notes + ([ratchet_warn] if ratchet_warn else []))
     except Exception as e:
-        if monitor_mode:
-            nasdaqcom_signal_fresh = False
-            ratchet_warn = 'Top-7 data incomplete; retain prior state; no Top-7 instruction'
-        elif not force_partial:
-            if final_attempt or manual_run: raise
-            print(f"Deferring scheduled report - ratchet input is not ready: {e}")
-            return
-        ratchet = None
-        ratchet_warn = f"ratchet computation failed ({e}) — Roth D-asym signal shown alone"
+        from household_policy import ratchet_applies
+        if _cfg is not None and not ratchet_applies(expected_session, _cfg['year']):
+            ratchet = None
+            ratchet_warn = None
+            basket_note = 'Top-7 basket prices unavailable; big-year watch not checked (2026 ratchet not applied).'
+        else:
+            if monitor_mode:
+                nasdaqcom_signal_fresh = False
+                ratchet_warn = 'Top-7 data incomplete; retain prior state; no Top-7 instruction'
+            elif not force_partial:
+                if final_attempt or manual_run: raise
+                print(f"Deferring scheduled report - ratchet input is not ready: {e}")
+                return
+            ratchet = None
+            ratchet_warn = f"ratchet computation failed ({e}) — Roth D-asym signal shown alone"
     if ratchet is not None and ratchet["fired"]:
         # Lockout: force defensive and block reentry until the January rebalance.
         roth_top7_st["state"] = "defensive"
@@ -1670,7 +1683,30 @@ def main(current_et=None, *, dry_run=False, persist=True, monitor_mode=False, da
         for key in ('top7_roth','top7_brok'):
             new_state[key] = dict(prev.get(key) or {'label':key,'state':'unknown','position':'UNKNOWN'}, data_guarded='Top-7 input not final; no new instruction')
             new_state[key].pop('pending_order',None)
+    from household_policy import active as household_active, holding_name, sale_guard
+    if household_active(expected_session):
+        prev = deepcopy(prev)
+        for key in ('top7_roth', 'top7_brok'):
+            retirement = key == 'top7_roth'
+            for entry in (prev.get(key, {}), new_state.get(key, {})):
+                for field in ('position', 'actual_position', 'signal_position'):
+                    if field in entry: entry[field] = holding_name(entry[field], retirement)
+            if (key == 'top7_roth' and int((_cfg or {}).get('year', expected_session.year)) == 2026
+                    and (prev.get(key, {}).get('ratchet_fired') or prev.get(key, {}).get('ratchet_locked'))):
+                prev[key] = dict(prev.get(key, {}), position='TOP-7 STOCKS', actual_position='TOP-7 STOCKS')
+                prev[key].pop('pending_order', None)
     new_state = apply_actual_vs_signal_state(prev, new_state, latest_d)
+    household_sale_notes = []
+    if household_active(expected_session):
+        execution = xnyse_calendar().next_session(pd.Timestamp(expected_session)).date()
+        proposed_exit = (new_state['top7_brok'].get('pending_order') or {}).get('sell') == 'TOP-7 STOCKS'
+        for lot in facts.get('top7_sale_lots', []) if proposed_exit else []:
+            guard = sale_guard(dict(lot, date=str(execution)), facts, '3')
+            if guard:
+                household_sale_notes.append(guard)
+                new_state['top7_brok'].pop('pending_order', None)
+                new_state['top7_brok']['data_guarded'] = guard
+
 
     # Detect pending orders (per-strategy) — needed for flip-day display
     flipped = {}
@@ -1792,7 +1828,7 @@ def main(current_et=None, *, dry_run=False, persist=True, monitor_mode=False, da
     lines.append("<b>💼 BROKERAGE</b>")
     lines.append("━━━━━━━━━━━━━━━━━━")
     lines.append("")
-    if nasdaqcom_signal_fresh:
+    if nasdaqcom_signal_fresh and not household_sale_notes:
         lines.extend(render_top7_section("Brok", BROK_P, brok_top7_st, spy_first_date,
                                           unrate_failed=unrate_failed,
                                           flipped_today=("top7_brok" in flipped),
@@ -1863,6 +1899,7 @@ def main(current_et=None, *, dry_run=False, persist=True, monitor_mode=False, da
             if (transition is not None and pd.Timestamp(transition).date()==expected_session) or ratchet_flip:
                 target=new_state[key]['signal_position']
                 previous=state_actual_position(prev.get(key,{})) or ('TOP-7 STOCKS' if target!='TOP-7 STOCKS' else 'previous defensive holding (confirm)')
+                if key=='top7_brok' and household_sale_notes: continue
                 moc_orders.append({'account':'Roth' if key=='top7_roth' else 'Brokerage','sell':previous,
                     'buy':target,'sleeve':'Top-7','signal_date':expected_session.isoformat()})
     for order in moc_orders:
@@ -1877,10 +1914,12 @@ def main(current_et=None, *, dry_run=False, persist=True, monitor_mode=False, da
     if rebalance_notes:
         lines.append('Top-7 user-supplied January plan / before-window watch (text only; no signal or holding change):')
         lines.extend(escape(x,quote=False) for x in rebalance_notes)
-    open_symbols=sorted({x['symbol'] for x in facts.get('taxable_loss_sales',[]) if 0<=(current_et.date()-pd.Timestamp(x['date']).date()).days<=30})
+    from household_policy import unabsorbed_losses
+    active_losses=unabsorbed_losses(facts,current_et.date())
+    open_symbols=sorted({x['symbol'] for x in active_losses if 0<=(current_et.date()-pd.Timestamp(x['date']).date()).days<=30})
     if open_symbols:
         lines.append('Household wash-sale WATCH — every supplied taxable-loss ticker:')
-        lines.extend(escape(wash_text(t,current_et.date(),facts['taxable_loss_sales']),quote=False) for t in open_symbols)
+        lines.extend(escape(wash_text(t,current_et.date(),active_losses),quote=False) for t in open_symbols)
     text = "\n".join(lines)
     # Short message (display only): trades first, then early warnings. The full
     # report above is kept in the run log and in the returned 'text'.
@@ -1889,7 +1928,7 @@ def main(current_et=None, *, dry_run=False, persist=True, monitor_mode=False, da
     def _top7_entry(key, has_ratchet):
         e = new_state.get(key, {})
         return {'label': e.get('label', key), 'invested': e.get('state') == 'invested',
-                'guarded': bool(e.get('data_guarded')), 'paths': e.get('paths', []),
+                'guarded': bool(e.get('data_guarded')), 'guard_reason': e.get('data_guarded'), 'paths': e.get('paths', []),
                 'reentry_streak': e.get('reentry_streak'), 'reentry_threshold': e.get('reentry_threshold'),
                 'locked': bool(e.get('ratchet_locked')), 'has_ratchet': has_ratchet,
                 'pending': e.get('pending_order')}
@@ -1905,6 +1944,16 @@ def main(current_et=None, *, dry_run=False, persist=True, monitor_mode=False, da
                 f"|{pend.get('sell', '-')}>{pend.get('buy', '-')}"
                 f"|{'guarded' if e.get('data_guarded') else 'ok'}")
     top7_key = ";".join(_top7_key_part(k) for k in ('top7_roth', 'top7_brok'))
+    from household_policy import policy_watch, rebalance_lines, read_values
+    values_path = os.environ.get('HOUSEHOLD_VALUES_JSON', str(Path(__file__).with_name('household_values.json')))
+    if Path(values_path).exists():
+        facts['household_values'] = read_values(values_path)
+    schwab_path = os.environ.get('SCHWAB_VALUES_JSON', str(Path(__file__).with_name('schwab_values.json')))
+    schwab = read_values(schwab_path) if Path(schwab_path).exists() else None
+    household_notes = (rebalance_lines(facts, expected_session, xnyse_calendar(), schwab)
+                       if household_active(expected_session) else [])
+    household_watch = policy_watch(facts, expected_session) if household_active(expected_session) else []
+    text += "\n" + "\n".join(escape(x, quote=False) for x in household_notes + household_watch + household_sale_notes)
     short_text = build_short_report({
         'date': expected_session, 'joint': joint_results, 'joint_error': joint_error,
         'lev_metrics': {
@@ -1918,7 +1967,9 @@ def main(current_et=None, *, dry_run=False, persist=True, monitor_mode=False, da
         'losses': facts.get('taxable_loss_sales', []),
         'unemployment_revised': unemployment_line == UNEMPLOYMENT_REVISED_LINE,
         'missing': [k for k in ('SPY', 'QQQ') if not health.get(k)],
-        'extra_notes': ([basket_note] if basket_note else []) + top7_preliminary_notes,
+        'extra_notes': ([basket_note] if basket_note else []) + top7_preliminary_notes + household_notes,
+        'household_watch': household_watch + household_sale_notes,
+        'facts': facts,
         **_rebalance_countdown(expected_session),
         'brok_exit_switch': 0 < (BROK_TOP7_SWITCH_DATE - pd.Timestamp(expected_session).date()).days <= 31})
     if force_partial:
@@ -1951,6 +2002,8 @@ if __name__ == "__main__":
     from joint_runtime import load_data_bundle, blocked_preview
     parser=argparse.ArgumentParser()
     parser.add_argument('--dry-run',action='store_true',help='Print only; no Telegram delivery or state write')
+    parser.add_argument('--household-values', help='Same-session account sleeve USD values JSON')
+    parser.add_argument('--schwab-values', help='Manual Schwab sleeve values JSON; defaults to schwab_values.json')
     parser.add_argument('--facts',help='Read-only spouse export JSON')
     parser.add_argument('--seed',help='Explicit observed strategy-state JSON')
     parser.add_argument('--fixture',help='Explicit offline data bundle; requires --dry-run')
@@ -1958,6 +2011,8 @@ if __name__ == "__main__":
     parser.add_argument('--loss',action='append',default=[],help='SYM@timestamp@gain@account; taxable losses only')
     args=parser.parse_args()
     if args.fixture and not args.dry_run:parser.error('--fixture requires --dry-run')
+    if args.household_values:os.environ['HOUSEHOLD_VALUES_JSON']=args.household_values
+    if args.schwab_values:os.environ['SCHWAB_VALUES_JSON']=args.schwab_values
     if args.facts:os.environ['SPOUSE_RH_EXPORT']=args.facts
     if args.unemployment_json:os.environ['UNEMPLOYMENT_SNAPSHOT']=args.unemployment_json
     if args.loss:os.environ['HOUSEHOLD_LOSSES_JSON']=json.dumps(args.loss)

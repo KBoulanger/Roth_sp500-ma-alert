@@ -1,2 +1,5 @@
 __pycache__/
 *.pyc
+.test_cache/
+household_values.json
+schwab_values.json

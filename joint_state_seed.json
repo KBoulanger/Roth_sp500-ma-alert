@@ -61,6 +61,15 @@
       "source": "real Robinhood realized P&L, verified handoff",
       "gain_source": "negative classification verified; amount intentionally not stored",
       "classification": "loss"
+    },
+    {
+      "symbol": "SNDK",
+      "date": "2026-11-18",
+      "account_last4": "9577",
+      "taxable": true,
+      "gain": -10964.67,
+      "quantity": 17.041,
+      "source": "Owner CURRENT PLAN and 30 Nov brief; pre-split shares"
     }
   ],
   "retirement_purchases": [
@@ -110,7 +119,8 @@
     "Unknown tax cost is null, never zero. Actual tax-lot cost including postponed losses overrides the model when supplied.",
     "A pre-seed taxable loss with unknown replacement basis prevents a confirmed Roth 3x purchase until actual basis is supplied or a fresh unencumbered lot is known.",
     "The replay assumes model fills only; it never confirms a real execution or submits an order.",
-    "A dividend reinvestment is a purchase, including the September 29 events; no DRIP setting is changed by this code."
+    "A dividend reinvestment is a purchase, including the September 29 events; no DRIP setting is changed by this code.",
+    "30 Nov policy additions are owner-supplied facts, not a refreshed holdings snapshot; 27 Nov per-sleeve observations remain dated. SNDK exact split-adjusted quantity = 136.328, rounded 136.33 in brief."
   ],
   "dividend_reinvestment": {
     "roth_off_as_of": "2026-11-27",
@@ -122,10 +132,69 @@
     "forward_dividends": "cash, never simulated DRIP purchases",
     "historical_purchases": "September 29 DRIPs remain actual purchases"
   },
-  "substitutes": {},
+  "substitutes": {
+    "MU": "DRAM"
+  },
   "top7_accounts": {
     "roth": null,
     "brokerage": null
   },
-  "top7_rebalance_plan": []
+  "top7_rebalance_plan": [],
+  "stock_splits": [
+    {
+      "symbol": "SNDK",
+      "date": "2026-11-20",
+      "ratio": 8
+    }
+  ],
+  "taxable_replacement_buys": [
+    {
+      "symbol": "SNDK",
+      "date": "2026-11-30",
+      "account_last4": "1324",
+      "quantity": 140,
+      "taxable": true,
+      "source": "Owner-confirmed CURRENT PLAN; earliest-acquisition replacement matching"
+    }
+  ],
+  "planned_loss_sales": [
+    {
+      "symbol": "MU",
+      "start": "2026-12-28",
+      "end": "2026-12-31",
+      "taxable": true,
+      "account_last4": "1324"
+    }
+  ],
+  "retirement_purchase_blocks": [
+    {
+      "symbols": [
+        "TQQQ",
+        "QLD"
+      ],
+      "start": "2026-11-30",
+      "end": "2026-12-09",
+      "source": "Owner CURRENT PLAN explicit TQQQ/QLD hold until 10 Dec"
+    }
+  ],
+  "taxable_account_aliases": {
+    "Kyle": "1324",
+    "Kyle brokerage": "1324",
+    "Kyle individual": "1324",
+    "2026 money": "9577"
+  },
+  "merged_taxable_accounts": {
+    "9577": "1324"
+  },
+  "holding_exceptions": [
+    {
+      "sleeve": "TQQQ",
+      "account_last4": "1514",
+      "symbol": "TQQQ",
+      "quantity": 215.69,
+      "start": "2026-11-30",
+      "enabled": true,
+      "source": "Owner CURRENT PLAN updated during 30 Nov implementation: bought 27 Nov; keep while signal is off, no exit instruction"
+    }
+  ]
 }

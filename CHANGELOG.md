@@ -109,3 +109,17 @@ is part of this local review candidate.
 - Print the exact first-release or revised-figures provenance line in every
   routed report and midday reminder, including each Telegram message chunk.
 - No policy, signal parameters, Top-7 basket or golden accounting changes.
+
+## 2026-11-30 — Household plan (local review candidate)
+
+2026 Roth ratchet exception; split-aware taxable replacement absorption; forward
+planned-loss purchase blocks and MU/DRAM watch; explicit TQQQ/QLD restriction;
+combined taxable 50/40/10 and Roth+HSA 50/50 monthly band checks, December preview,
+manual Schwab input and missing-value reporting; Rules 1/3 lot-based wait guards;
+VTI/VOO holding names; dormant new Roth UPRO allocation. Added policy regressions
+and offline hash-verified monitor review mode. Production revision/schedule pins
+are intentionally left for Claude's merge/re-pin. No orders, delivery or deployment.
+
+Source refresh: incorporated the newly written 215.69-share Katelyn taxable TQQQ
+hold exception (no off-signal exit), with newer confirmed-sale and historical
+counterexamples; documented the corrected 11-month-end 2027 membership rule.
