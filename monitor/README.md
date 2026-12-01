@@ -34,11 +34,13 @@ supplied ticker. Only structured next-close plans generate MOC_REMINDER_AT/TEXT;
 same-day leveraged entries and upgrades are never moved to MOC. No schedule is
 created by these scripts. See JOINT_POLICY.md for observed/model and plan schemas.
 
-## 30 November household-plan review
+## Household plan (live since 30 Nov 2026)
 
-This branch is a local candidate. Production `REVISION`/`PINS` are unchanged;
-these candidate wrappers refuse live use until Claude merges/re-pins the shared
-code and includes `household_policy.py`. No scheduled-task hash was changed.
+This branch is LIVE: `REVISION`/`PINS` in monitor.py pin main commit f854177 and
+include `household_policy.py`. The Claude scheduled task "Portfolio monitor —
+post-close" pins the sha256 of monitor.py and moc_reminder.py; change those hashes
+in the task whenever either script changes (procedure: HANDOFF, CURRENT PROCEDURE,
+in Kyle's iCloud investing folder).
 
 For offline review:
 
