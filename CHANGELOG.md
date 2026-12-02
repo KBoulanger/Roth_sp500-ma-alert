@@ -1,5 +1,10 @@
 # Changes
 
+## 2026-12-02 — Nightly Action schedule fixed (no rule change)
+
+- GitHub ignores `timezone:` on schedules, so the Action ran at 12:20/12:40/1:10 PM ET (17:20/17:40/18:10 UTC) — mid-session, when Yahoo shows today's live price and the prior close cannot be confirmed. It deferred, then the 1:10 PM attempt failed (BOT FAILURE 2 Dec). It only "worked" before when GitHub delayed runs past midnight.
+- Now 22:20/22:40 UTC with a final 23:10 UTC attempt = 5:20/5:40/6:10 PM EST (one hour later in EDT), after Nasdaq's 5:15 PM final close.
+
 ## 2026-11-30 — Daily Telegram message retired (owner-approved; no rule change)
 
 - The GitHub Action still runs every weekday and still commits state.json (the Claude 4:03 PM monitor reads it),

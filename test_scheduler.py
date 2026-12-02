@@ -271,9 +271,9 @@ class MainSchedulingIntegrationTests(unittest.TestCase):
 class WorkflowContractTests(unittest.TestCase):
     def test_fixed_eastern_retries_concurrency_and_failure_order(self):
         workflow = Path(".github/workflows/daily.yml").read_text()
-        self.assertIn("cron: '20,40 17 * * 1-5'", workflow)
-        self.assertIn("cron: '10 18 * * 1-5'", workflow)
-        self.assertEqual(workflow.count('timezone: "America/New_York"'), 2)
+        self.assertIn("cron: '20,40 22 * * 1-5'", workflow)
+        self.assertIn("cron: '10 23 * * 1-5'", workflow)
+        self.assertNotIn('timezone:', workflow)  # GitHub cron is UTC; the key was ignored
         self.assertIn("group: daily-spy-sma-telegram", workflow)
         self.assertLess(
             workflow.index("Commit updated state.json"),
