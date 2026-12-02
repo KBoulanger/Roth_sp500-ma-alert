@@ -52,7 +52,24 @@ jobs:
         run: python -m unittest discover -v
 
       - id: bot
-        run: python send_spy_ma_telegram.py
+        # A scheduled run that GitHub delays into the NEXT trading session cannot
+        # confirm the prior close (Yahoo already shows live prices) and would fail.
+        # Skip cleanly instead; the next evening's run catches up (2 Dec 2026).
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && python - <<'PY'
+          import sys, pandas as pd, exchange_calendars as xc
+          cal = xc.get_calendar("XNYS"); now = pd.Timestamp.now(tz="UTC")
+          day = now.tz_convert("America/New_York").normalize().tz_localize(None)
+          if cal.is_session(day):
+              o, c = cal.session_open(day), cal.session_close(day)
+              sys.exit(0 if o - pd.Timedelta(minutes=5) <= now <= c + pd.Timedelta(minutes=5) else 1)
+          sys.exit(1)
+          PY
+          then
+            echo "Market session in progress - delayed scheduled run skipped; next run catches up."
+            exit 0
+          fi
+          python send_spy_ma_telegram.py
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
