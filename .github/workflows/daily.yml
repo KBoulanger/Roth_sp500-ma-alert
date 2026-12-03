@@ -10,6 +10,10 @@ on:
     # Final strict attempt (6:10 PM EST / 7:10 PM EDT). A missing source fails closed
     # and triggers the Telegram workflow-failure alert instead of advancing only part of the state.
     - cron: '10 23 * * 1-5'
+    # Late backstops (7:00/7:40 PM EST). On 3 Dec 2026 GitHub fired the 22:40 and
+    # 23:10 crons ~1 hour EARLY (21:37 and 22:04 UTC), before Nasdaq's final close
+    # data, and the "final" run failed. These guarantee a run late enough.
+    - cron: '0,40 0 * * 2-6'
   workflow_dispatch:
     inputs:
       force_repeat:
@@ -52,22 +56,37 @@ jobs:
         run: python -m unittest discover -v
 
       - id: bot
-        # A scheduled run that GitHub delays into the NEXT trading session cannot
-        # confirm the prior close (Yahoo already shows live prices) and would fail.
-        # Skip cleanly instead; the next evening's run catches up (2 Dec 2026).
+        # Scheduled-run gate, decided by the actual clock rather than by which cron
+        # fired (GitHub can fire crons late — 2 Dec 2026 — or early — 3 Dec 2026):
+        #   * during a live session (delayed run)         -> skip
+        #   * less than 80 min after the close (too early)  -> skip
+        #   * 150+ min after the close                      -> final strict attempt
+        #   * otherwise                                     -> normal retry
+        # A skip exits 0; a later cron catches up.
         run: |
-          if [ "${{ github.event_name }}" = "schedule" ] && python - <<'PY'
-          import sys, pandas as pd, exchange_calendars as xc
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            gate=$(python - <<'PY'
+          import pandas as pd, exchange_calendars as xc
           cal = xc.get_calendar("XNYS"); now = pd.Timestamp.now(tz="UTC")
           day = now.tz_convert("America/New_York").normalize().tz_localize(None)
-          if cal.is_session(day):
+          if not cal.is_session(day):
+              print("normal")  # weekend/holiday or post-midnight UTC: let the bot decide
+          else:
               o, c = cal.session_open(day), cal.session_close(day)
-              sys.exit(0 if o - pd.Timedelta(minutes=5) <= now <= c + pd.Timedelta(minutes=5) else 1)
-          sys.exit(1)
+              if o - pd.Timedelta(minutes=5) <= now <= c + pd.Timedelta(minutes=80):
+                  print("skip")
+              elif now >= c + pd.Timedelta(minutes=150):
+                  print("final")
+              else:
+                  print("normal")
           PY
-          then
-            echo "Market session in progress - delayed scheduled run skipped; next run catches up."
-            exit 0
+            )
+            echo "Scheduler gate: $gate"
+            if [ "$gate" = "skip" ]; then
+              echo "Too early or market open - scheduled run skipped; a later run catches up."
+              exit 0
+            fi
+            if [ "$gate" = "final" ]; then export FINAL_ATTEMPT=true; else export FINAL_ATTEMPT=false; fi
           fi
           python send_spy_ma_telegram.py
         env:
@@ -75,7 +94,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
           MANUAL_RUN: ${{ github.event_name == 'workflow_dispatch' }}
-          FINAL_ATTEMPT: ${{ github.event_name == 'schedule' && github.event.schedule == '10 23 * * 1-5' }}
+          FINAL_ATTEMPT: "false"  # scheduled runs: set by the clock gate above
           FORCE_REPEAT: ${{ inputs.force_repeat || false }}
           FORCE_PARTIAL_DATA: ${{ inputs.force_partial_data || false }}
           # Daily Telegram report retired 2026-11-30; state.json still updated. Failure alerts below still send.

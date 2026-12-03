@@ -273,6 +273,8 @@ class WorkflowContractTests(unittest.TestCase):
         workflow = Path(".github/workflows/daily.yml").read_text()
         self.assertIn("cron: '20,40 22 * * 1-5'", workflow)
         self.assertIn("cron: '10 23 * * 1-5'", workflow)
+        self.assertIn("cron: '0,40 0 * * 2-6'", workflow)
+        self.assertIn("minutes=150", workflow)  # final attempt decided by the clock
         self.assertNotIn('timezone:', workflow)  # GitHub cron is UTC; the key was ignored
         self.assertIn("group: daily-spy-sma-telegram", workflow)
         self.assertLess(
