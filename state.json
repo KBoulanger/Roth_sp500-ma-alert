@@ -11,7 +11,7 @@
       ],
       [
         "MA",
-        2,
+        3,
         50
       ]
     ],
@@ -37,7 +37,7 @@
       ],
       [
         "MA",
-        2,
+        3,
         50
       ]
     ],
@@ -50,7 +50,7 @@
     "label": "SPY Leveraged (Roth)",
     "state": "defensive",
     "position": "USFR",
-    "exit_streak": 23,
+    "exit_streak": 24,
     "exit_threshold": 1,
     "reentry_streak": 0,
     "reentry_threshold": 1,
@@ -64,7 +64,7 @@
     "label": "SPY Leveraged (Brok)",
     "state": "defensive",
     "position": "USFR",
-    "exit_streak": 23,
+    "exit_streak": 24,
     "exit_threshold": 1,
     "reentry_streak": 0,
     "reentry_threshold": 1,
@@ -78,7 +78,7 @@
     "label": "QQQ Leveraged (Roth)",
     "state": "defensive",
     "position": "USFR",
-    "exit_streak": 26,
+    "exit_streak": 27,
     "exit_threshold": 1,
     "reentry_streak": 0,
     "reentry_threshold": 1,
@@ -92,7 +92,7 @@
     "label": "QQQ Leveraged (Brok)",
     "state": "defensive",
     "position": "TQQQ",
-    "exit_streak": 26,
+    "exit_streak": 27,
     "exit_threshold": 4,
     "reentry_streak": 0,
     "reentry_threshold": 1,
@@ -110,21 +110,21 @@
     "models": {
       "UPRO": {
         "name": "UPRO",
-        "start": "2023-12-13",
-        "end": "2026-12-14",
-        "days": 753,
+        "start": "2023-12-18",
+        "end": "2026-12-15",
+        "days": 751,
         "R_cagr": null,
         "B_cagr": null,
         "R_cagr_calendar": null,
         "B_cagr_calendar": null,
-        "R_dd": -36.525151690861634,
-        "B_dd": -40.334904842515805,
+        "R_dd": -39.149986946120585,
+        "B_dd": -37.67540821272015,
         "loss_sales": 0,
         "clashes": 0,
         "before": 0,
         "after": 0,
         "permanent_loss": 0,
-        "tax_paid": 0.02112388900440071,
+        "tax_paid": 0.02132415316465265,
         "terminal_R": 1.0013894341671326,
         "terminal_B": 1.0013894341671326,
         "waiting_days": 0,
@@ -159,24 +159,24 @@
         "basis_unknown": false,
         "facts_applied": true,
         "sleeve": "UPRO",
-        "signal_date": "2026-12-11",
+        "signal_date": "2026-12-14",
         "signal_meta": {
           "roth": {
             "raw_pass": false,
-            "failing_closes": 24,
+            "failing_closes": 25,
             "pending_exit": false,
             "armed": true,
             "active": false,
-            "drawdown": -0.09472595757128832,
+            "drawdown": -0.10481463164055682,
             "normal_in": false
           },
           "brokerage": {
             "raw_pass": false,
-            "failing_closes": 24,
+            "failing_closes": 25,
             "pending_exit": false,
             "armed": true,
             "active": false,
-            "drawdown": -0.09472595757128832,
+            "drawdown": -0.10481463164055682,
             "normal_in": false
           }
         },
@@ -201,21 +201,21 @@
       },
       "TQQQ": {
         "name": "TQQQ",
-        "start": "2023-12-13",
-        "end": "2026-12-14",
-        "days": 753,
+        "start": "2023-12-18",
+        "end": "2026-12-15",
+        "days": 751,
         "R_cagr": null,
         "B_cagr": null,
         "R_cagr_calendar": null,
         "B_cagr_calendar": null,
-        "R_dd": -67.13560277568132,
-        "B_dd": -80.80978137520785,
+        "R_dd": -65.54080534614242,
+        "B_dd": -79.99767883797188,
         "loss_sales": 0,
         "clashes": 0,
         "before": 0,
         "after": 0,
         "permanent_loss": 0,
-        "tax_paid": 0.07266214923965382,
+        "tax_paid": 0.059031834456802434,
         "terminal_R": 1.0013894341671326,
         "terminal_B": 1.0013894341671326,
         "waiting_days": 2,
@@ -249,24 +249,24 @@
         "basis_unknown": false,
         "facts_applied": true,
         "sleeve": "TQQQ",
-        "signal_date": "2026-12-11",
+        "signal_date": "2026-12-14",
         "signal_meta": {
           "roth": {
             "raw_pass": false,
-            "failing_closes": 30,
+            "failing_closes": 31,
             "pending_exit": false,
             "armed": true,
             "active": false,
-            "drawdown": -0.15676746179919465,
+            "drawdown": -0.1683121263086954,
             "normal_in": false
           },
           "brokerage": {
             "raw_pass": false,
-            "failing_closes": 30,
+            "failing_closes": 31,
             "pending_exit": false,
             "armed": true,
             "active": false,
-            "drawdown": -0.15676746179919465,
+            "drawdown": -0.1683121263086954,
             "normal_in": false
           }
         },
@@ -506,13 +506,13 @@
     }
   },
   "_meta": {
-    "last_reported_market_date": "2026-12-11",
-    "last_reported_at_et": "2026-12-12T06:53:42.161922-05:00",
+    "last_reported_market_date": "2026-12-14",
+    "last_reported_at_et": "2026-12-15T07:49:17.062765-05:00",
     "source_dates": {
-      "SPY": "2026-12-11",
-      "QQQ": "2026-12-11",
-      "NASDAQCOM": "2026-12-11",
-      "TOP7_BASKET": "2026-12-11"
+      "SPY": "2026-12-14",
+      "QQQ": "2026-12-14",
+      "NASDAQCOM": "2026-12-14",
+      "TOP7_BASKET": "2026-12-14"
     },
     "price_gate": "Yahoo regularMarketPrice metadata checked at the exchange close; Nasdaq Composite accepted only after its 5:15 PM correction window"
   }
