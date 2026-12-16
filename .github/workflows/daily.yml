@@ -14,6 +14,11 @@ on:
     # 23:10 crons ~1 hour EARLY (21:37 and 22:04 UTC), before Nasdaq's final close
     # data, and the "final" run failed. These guarantee a run late enough.
     - cron: '0,40 0 * * 2-6'
+    # Pre-open catch-ups (1:17-8:17 AM EST / 2:17-9:17 AM EDT). On 16 Dec 2026 Yahoo's
+    # SPY daily row for the prior session was still blank at 5:29 AM ET and no later
+    # attempt existed before the open. All are after midnight ET, so the gate below
+    # gives "normal" (defer quietly), never "final". Already-reported sessions are skipped.
+    - cron: '17 6,9,11,12,13 * * 2-6'
   workflow_dispatch:
     inputs:
       force_repeat:
