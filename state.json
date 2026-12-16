@@ -11,7 +11,7 @@
       ],
       [
         "MA",
-        3,
+        4,
         50
       ]
     ],
@@ -37,7 +37,7 @@
       ],
       [
         "MA",
-        3,
+        4,
         50
       ]
     ],
@@ -50,7 +50,7 @@
     "label": "SPY Leveraged (Roth)",
     "state": "defensive",
     "position": "USFR",
-    "exit_streak": 24,
+    "exit_streak": 25,
     "exit_threshold": 1,
     "reentry_streak": 0,
     "reentry_threshold": 1,
@@ -64,7 +64,7 @@
     "label": "SPY Leveraged (Brok)",
     "state": "defensive",
     "position": "USFR",
-    "exit_streak": 24,
+    "exit_streak": 25,
     "exit_threshold": 1,
     "reentry_streak": 0,
     "reentry_threshold": 1,
@@ -78,7 +78,7 @@
     "label": "QQQ Leveraged (Roth)",
     "state": "defensive",
     "position": "USFR",
-    "exit_streak": 27,
+    "exit_streak": 28,
     "exit_threshold": 1,
     "reentry_streak": 0,
     "reentry_threshold": 1,
@@ -92,7 +92,7 @@
     "label": "QQQ Leveraged (Brok)",
     "state": "defensive",
     "position": "TQQQ",
-    "exit_streak": 27,
+    "exit_streak": 28,
     "exit_threshold": 4,
     "reentry_streak": 0,
     "reentry_threshold": 1,
@@ -110,48 +110,48 @@
     "models": {
       "UPRO": {
         "name": "UPRO",
-        "start": "2023-12-18",
-        "end": "2026-12-15",
+        "start": "2023-12-19",
+        "end": "2026-12-16",
         "days": 751,
         "R_cagr": null,
         "B_cagr": null,
         "R_cagr_calendar": null,
         "B_cagr_calendar": null,
-        "R_dd": -39.149986946120585,
-        "B_dd": -37.67540821272015,
+        "R_dd": -37.29418667100867,
+        "B_dd": -39.13480804772834,
         "loss_sales": 0,
         "clashes": 0,
         "before": 0,
         "after": 0,
         "permanent_loss": 0,
-        "tax_paid": 0.02132415316465265,
-        "terminal_R": 1.0013894341671326,
-        "terminal_B": 1.0013894341671326,
+        "tax_paid": 0.02117130636971424,
+        "terminal_R": 1.0015878923116588,
+        "terminal_B": 1.0015878923116588,
         "waiting_days": 0,
         "guard_sales": 0,
         "model_accounts": {
           "R": {
             "holding": "USFR",
-            "wealth": 1.0013894341671326,
+            "wealth": 1.0015878923116588,
             "cash": 0.0,
             "cash_source": "model cash, not an observed account balance",
             "tax_basis": 1.0,
             "interest_taxed": 0.0,
             "lot_date": "2026-11-27",
             "cost_source": "model estimate including modeled deferred losses",
-            "tax_cost_per_share": 50.38000106811524,
+            "tax_cost_per_share": 50.380001068115234,
             "dormant_sleeve": true
           },
           "B": {
             "holding": "USFR",
-            "wealth": 1.0013894341671326,
+            "wealth": 1.0015878923116588,
             "cash": 0.0,
             "cash_source": "model cash, not an observed account balance",
             "tax_basis": 1.0,
-            "interest_taxed": 0.0013894341671325627,
+            "interest_taxed": 0.0015878923116587965,
             "lot_date": "2026-11-27",
             "cost_source": "model estimate including modeled deferred losses",
-            "tax_cost_per_share": 50.38000106811524
+            "tax_cost_per_share": 50.380001068115234
           }
         },
         "last_roth_3x_buy": "2026-09-29",
@@ -159,24 +159,24 @@
         "basis_unknown": false,
         "facts_applied": true,
         "sleeve": "UPRO",
-        "signal_date": "2026-12-14",
+        "signal_date": "2026-12-15",
         "signal_meta": {
           "roth": {
             "raw_pass": false,
-            "failing_closes": 25,
+            "failing_closes": 26,
             "pending_exit": false,
             "armed": true,
             "active": false,
-            "drawdown": -0.10481463164055682,
+            "drawdown": -0.1161868544211806,
             "normal_in": false
           },
           "brokerage": {
             "raw_pass": false,
-            "failing_closes": 25,
+            "failing_closes": 26,
             "pending_exit": false,
             "armed": true,
             "active": false,
-            "drawdown": -0.10481463164055682,
+            "drawdown": -0.1161868544211806,
             "normal_in": false
           }
         },
@@ -201,47 +201,47 @@
       },
       "TQQQ": {
         "name": "TQQQ",
-        "start": "2023-12-18",
-        "end": "2026-12-15",
+        "start": "2023-12-19",
+        "end": "2026-12-16",
         "days": 751,
         "R_cagr": null,
         "B_cagr": null,
         "R_cagr_calendar": null,
         "B_cagr_calendar": null,
-        "R_dd": -65.54080534614242,
-        "B_dd": -79.99767883797188,
+        "R_dd": -63.69506924888151,
+        "B_dd": -79.61232132500984,
         "loss_sales": 0,
         "clashes": 0,
         "before": 0,
         "after": 0,
         "permanent_loss": 0,
-        "tax_paid": 0.059031834456802434,
-        "terminal_R": 1.0013894341671326,
-        "terminal_B": 1.0013894341671326,
+        "tax_paid": 0.052946647505566,
+        "terminal_R": 1.0015878923116588,
+        "terminal_B": 1.0015878923116588,
         "waiting_days": 2,
         "guard_sales": 0,
         "model_accounts": {
           "R": {
             "holding": "USFR",
-            "wealth": 1.0013894341671326,
+            "wealth": 1.0015878923116588,
             "cash": 0.0,
             "cash_source": "model cash, not an observed account balance",
             "tax_basis": 1.0,
             "interest_taxed": 0.0,
             "lot_date": "2026-11-27",
             "cost_source": "model estimate including modeled deferred losses",
-            "tax_cost_per_share": 50.38000106811524
+            "tax_cost_per_share": 50.380001068115234
           },
           "B": {
             "holding": "USFR",
-            "wealth": 1.0013894341671326,
+            "wealth": 1.0015878923116588,
             "cash": 0.0,
             "cash_source": "model cash, not an observed account balance",
             "tax_basis": 1.0,
-            "interest_taxed": 0.0013894341671325627,
+            "interest_taxed": 0.0015878923116587965,
             "lot_date": "2026-11-27",
             "cost_source": "model estimate including modeled deferred losses",
-            "tax_cost_per_share": 50.38000106811524
+            "tax_cost_per_share": 50.380001068115234
           }
         },
         "last_roth_3x_buy": "2026-09-29",
@@ -249,24 +249,24 @@
         "basis_unknown": false,
         "facts_applied": true,
         "sleeve": "TQQQ",
-        "signal_date": "2026-12-14",
+        "signal_date": "2026-12-15",
         "signal_meta": {
           "roth": {
             "raw_pass": false,
-            "failing_closes": 31,
+            "failing_closes": 32,
             "pending_exit": false,
             "armed": true,
             "active": false,
-            "drawdown": -0.1683121263086954,
+            "drawdown": -0.1752493859806501,
             "normal_in": false
           },
           "brokerage": {
             "raw_pass": false,
-            "failing_closes": 31,
+            "failing_closes": 32,
             "pending_exit": false,
             "armed": true,
             "active": false,
-            "drawdown": -0.1683121263086954,
+            "drawdown": -0.1752493859806501,
             "normal_in": false
           }
         },
@@ -506,13 +506,13 @@
     }
   },
   "_meta": {
-    "last_reported_market_date": "2026-12-14",
-    "last_reported_at_et": "2026-12-15T07:49:17.062765-05:00",
+    "last_reported_market_date": "2026-12-15",
+    "last_reported_at_et": "2026-12-16T08:30:35.829404-05:00",
     "source_dates": {
-      "SPY": "2026-12-14",
-      "QQQ": "2026-12-14",
-      "NASDAQCOM": "2026-12-14",
-      "TOP7_BASKET": "2026-12-14"
+      "SPY": "2026-12-15",
+      "QQQ": "2026-12-15",
+      "NASDAQCOM": "2026-12-15",
+      "TOP7_BASKET": "2026-12-15"
     },
     "price_gate": "Yahoo regularMarketPrice metadata checked at the exchange close; Nasdaq Composite accepted only after its 5:15 PM correction window"
   }
