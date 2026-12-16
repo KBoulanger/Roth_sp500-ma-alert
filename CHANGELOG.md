@@ -1,5 +1,11 @@
 # Changes
 
+## 2026-12-16 — Pre-open retry runs added (no rule change)
+
+- Yahoo's SPY daily row for 15 Dec was still blank at 5:29 AM ET on 16 Dec, so all three delayed runs deferred and no
+  later attempt existed before the open. Added 06:17, 09:17, 11:17, 12:17 and 13:17 UTC runs (Tue-Sat).
+- Safeguards unchanged: a run still refuses to write state.json without Yahoo's adjusted daily close.
+
 ## 2026-12-02 — Nightly Action schedule fixed (no rule change)
 
 - GitHub ignores `timezone:` on schedules, so the Action ran at 12:20/12:40/1:10 PM ET (17:20/17:40/18:10 UTC) — mid-session, when Yahoo shows today's live price and the prior close cannot be confirmed. It deferred, then the 1:10 PM attempt failed (BOT FAILURE 2 Dec). It only "worked" before when GitHub delayed runs past midnight.
