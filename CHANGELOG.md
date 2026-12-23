@@ -1,5 +1,15 @@
 # Changes
 
+## 2026-12-23 — Backup for late Yahoo daily rows (no rule change)
+
+- Yahoo's daily table often has no SPY/QQQ row for the newest session until the next morning (15 and 22 Dec), so the
+  evening runs failed and sent failure emails, although Yahoo's quote feed already had the official 4 PM close.
+- The run now uses that official close when the daily row is missing (`fill_adjusted_session_from_regular_close`).
+  It must be the right session and stamped at the exchange close. A dividend going ex that day is applied to earlier
+  adjusted closes once. Only the newest session can be filled; any other gap, a split-size move or an unvalidated
+  quote still stops the run. Supersedes the 16 Dec note that a run never writes without the daily adjusted close.
+- The pinned 4:03 PM monitor code is unchanged.
+
 ## 2026-12-16 — Pre-open retry runs added (no rule change)
 
 - Yahoo's SPY daily row for 15 Dec was still blank at 5:29 AM ET on 16 Dec, so all three delayed runs deferred and no

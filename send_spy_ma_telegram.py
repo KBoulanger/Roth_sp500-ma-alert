@@ -300,6 +300,37 @@ def fetch_yahoo_regular_close(ticker, session_date, allow_late_index_timestamp=F
         allow_preliminary_index=allow_preliminary_index)
 
 
+def fill_adjusted_session_from_regular_close(out, ticker, session_ts, quote_close):
+    """Backup when Yahoo's daily table has no row yet for the newest session.
+
+    Yahoo often leaves that row blank until the next morning while its quote feed
+    already carries the official 4 PM close (validated by the caller: right session,
+    time-stamped at the exchange close). For the NEWEST session the adjusted close
+    equals the raw close by definition, so only a dividend going ex that day needs
+    care: earlier adjusted closes are scaled here if Yahoo has not done it yet.
+    Only the newest session can be filled, and only on top of the session before it.
+    """
+    prev_ts = _normalized_session_index([xnyse_calendar().previous_session(session_ts)])[0]
+    if out.empty or out.index.max() != prev_ts:
+        raise ValueError(f"{ticker}: daily history does not reach {prev_ts.date()}; "
+                         f"regular close cannot be appended for {session_ts.date()}")
+    prev_raw = float(out.loc[prev_ts, "RawClose"]); prev_adj = float(out.loc[prev_ts, "Close"])
+    if abs(quote_close / prev_raw - 1) > 0.60:
+        raise ValueError(f"{ticker}: regular close {quote_close} vs prior close {prev_raw} looks like a split")
+    dividend = float((out.attrs.get("pending_dividends") or {}).get(session_ts.date().isoformat(), 0.0))
+    if dividend > 0:
+        factor = 1 - dividend / prev_raw
+        ratio = prev_adj / prev_raw
+        if abs(ratio - 1) < abs(ratio - factor):  # Yahoo has not applied today's dividend yet
+            out["Close"] = out["Close"] * factor
+    out.loc[session_ts, ["Close", "RawClose"]] = [quote_close, quote_close]
+    if "Dividends" in out.columns:
+        out.loc[session_ts, "Dividends"] = dividend
+    print(f"NOTE: {ticker} daily row for {session_ts.date()} not published yet; "
+          f"used Yahoo's official regular-session close {quote_close:.2f}")
+    return out.sort_index()
+
+
 def ensure_session_close(df, ticker, session_date, column="Close",
                          allow_late_index_timestamp=False, allow_preliminary_index=False):
     """Cross-check or fill a Yahoo daily close using regular-close metadata."""
@@ -319,7 +350,8 @@ def ensure_session_close(df, ticker, session_date, column="Close",
         if isinstance(raw, pd.Series): raw = raw.dropna().iloc[-1] if not raw.dropna().empty else np.nan
         if pd.notna(raw): existing = float(raw)
     if "RawClose" in out and column == "Close":
-        if existing is None: raise ValueError(f"{ticker}: an adjusted daily close is required; raw metadata cannot replace it")
+        if existing is None:
+            return fill_adjusted_session_from_regular_close(out, ticker, session_ts, quote_close)
         raw_close = float(out.loc[session_ts, "RawClose"])
         if abs(raw_close / quote_close - 1) > .0005:
             raise ValueError(f"{ticker}: raw daily close disagrees with regular-close metadata")
@@ -460,8 +492,12 @@ def fetch_etf_yfinance(ticker: str) -> pd.DataFrame:
         df.columns = df.columns.get_level_values(0)
     if "Adj Close" not in df or "Close" not in df:
         raise ValueError(f"{ticker}: dividend-adjusted and raw closes are both required")
-    out = pd.DataFrame({"Close": df["Adj Close"], "RawClose": df["Close"],
-                        "Dividends": df.get("Dividends", pd.Series(0., index=df.index))}).dropna(subset=["Close", "RawClose"])
+    full = pd.DataFrame({"Close": df["Adj Close"], "RawClose": df["Close"],
+                         "Dividends": df.get("Dividends", pd.Series(0., index=df.index))})
+    out = full.dropna(subset=["Close", "RawClose"])
+    # Keep a dividend whose price row is still blank, for the regular-close backup.
+    blank = full.loc[~full.index.isin(out.index), "Dividends"].fillna(0.)
+    out.attrs["pending_dividends"] = {pd.Timestamp(d).date().isoformat(): float(v) for d, v in blank.items() if v > 0}
     if out.empty: raise ValueError(f"{ticker}: adjusted history is empty")
     out.attrs["dividend_adjusted"] = True
     return out
@@ -1637,9 +1673,9 @@ def main(current_et=None, *, dry_run=False, persist=True, monitor_mode=False, da
         for ticker in ('TQQQ','QLD','UPRO','SSO','IEF','USFR'):
             f = data_bundle['prices'][ticker].copy() if data_bundle is not None else fetch_etf_yfinance(ticker)
             f = frame_through_session(f, expected_session)
+            if data_bundle is None and not force_partial and not historical_only: f = ensure_session_close(f,ticker,expected_session)
             if f.empty or pd.Timestamp(f.index[-1]).date() != expected_session:
                 raise ValueError(f'{ticker} adjusted return history is stale')
-            if data_bundle is None and not force_partial and not historical_only: f = ensure_session_close(f,ticker,expected_session)
             fund_prices[ticker] = f
         next_session = xnyse_calendar().next_session(pd.Timestamp(expected_session)).date()
         for sleeve,ix in [('UPRO',spy_close),('TQQQ',qqq_close_raw if qqq_signal_fresh else None)]:
