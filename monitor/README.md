@@ -57,3 +57,13 @@ missing-value behavior, monthly timing, lot guards, and deployment steps.
 `--review-manifest` requires both a local repository and an offline fixture. It
 never authorizes a live run with unpublished code. The midday script still
 verifies the exact local monitor wrapper hash.
+
+## Missing past session (`gap_fill.py`)
+
+Yahoo can drop a past session's daily rows and restore them hours later (22 Dec
+2026). `gap_fill.py --plan` lists the gap; `--bars FILE` checks Robinhood/FRED
+closes against Yahoo's anchor-day close, dividend factors and intraday prices, then
+runs the unchanged, hash-checked `monitor.py`. It fills all missing rows or none,
+never overwrites Yahoo, never fills today's session, and prints `GAP_FILLED:`.
+Update `MONITOR_SHA256` in it whenever monitor.py changes. The scheduled task pins
+this file by commit and sha256. Offline checks: `python test_gap_fill.py`.
