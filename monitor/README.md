@@ -36,7 +36,7 @@ created by these scripts. See JOINT_POLICY.md for observed/model and plan schema
 
 ## Household plan (live since 30 Nov 2026)
 
-This branch is LIVE: `REVISION`/`PINS` in monitor.py pin main commit f854177 and
+This branch is LIVE: `REVISION`/`PINS` in monitor.py pin main commit 2b32340 (2027 basket, 31 Dec 2026) and
 include `household_policy.py`. The Claude scheduled task "Portfolio monitor —
 post-close" pins the sha256 of monitor.py and moc_reminder.py; change those hashes
 in the task whenever either script changes (procedure: HANDOFF, CURRENT PROCEDURE,
