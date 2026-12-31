@@ -17,7 +17,7 @@ from pathlib import Path
 import csv,hashlib,io,json,math,sys,urllib.request
 import pandas as pd
 
-MONITOR_SHA256='8f6035ffcef6f40e1cbbe9c9f3f869ffd2720f85614097e559e611105a3e12b1'
+MONITOR_SHA256='0598c94aa172bf6b75c3e11249b73fb927e17e2ef70b6bff822e847208ec1b3d'
 FUNDS=['SPY','QQQ','TQQQ','QLD','UPRO','SSO','IEF','USFR']
 INDEX='^IXIC'
 LOOKBACK=30        # sessions scanned for gaps
