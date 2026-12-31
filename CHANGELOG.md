@@ -153,3 +153,18 @@ are intentionally left for Claude's merge/re-pin. No orders, delivery or deploym
 Source refresh: incorporated the newly written 215.69-share Katelyn taxable TQQQ
 hold exception (no off-signal exit), with newer confirmed-sale and historical
 counterexamples; documented the corrected 11-month-end 2027 membership rule.
+
+## 2026-12-31 — 2027 basket and rotation facts
+
+- `top7_basket.json`: 2027 basket SNDK 39.44 / DELL 38.13 / PANW 16.50 / MU 5.93 (owner's PANW
+  override for 2027 only). Baseline = the 28 Dec 2026 closes, the day every account bought it.
+  The Roth runup ratchet (G60/S25) is active again for this basket.
+- `joint_state_seed.json`: `top7_reset_completed` 2026-12-28 (January band check runs on 4 Jan);
+  actual 28 Dec MU and LRCX loss sales replace the 28–31 Dec MU plan, so MU is clear for the
+  Roths/HSA from 28 Jan 2027 (was 31 Jan); the Roths' DELL/PANW buys of 28 Dec; the UPRO sleeve
+  holds UPRO in 1514 since 29 Dec.
+- Messages: the "January rebalance" WATCH line stops once this December's rotation is recorded;
+  a confirmed loss sale no longer says "confirm actual sale dates".
+- No signal, weight-rule, timing or routing change. The unused "go-live 22–24 Dec" text stays: it
+  can only print before 22 Dec 2026.
+

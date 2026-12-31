@@ -188,6 +188,14 @@ class RuleABTests(unittest.TestCase):
         self.assertIn('1 trading day until', sr.build_short_report(ctx(rebalance_days_left=1, rebalance_last_close=dt.date(2026, 12, 31))))
         self.assertEqual(sr.build_short_report(ctx()), '27 Nov: NO TRADES. Nothing close.')
 
+    def test_rule_a_line_stops_once_this_december_rotation_is_done(self):
+        import datetime as dt
+        c = dict(rebalance_days_left=0, rebalance_last_close=dt.date(2026, 12, 31))
+        for reset, shown in [('2026-12-28', False), ('2025-12-29', True), ('2027-01-04', True), (None, True)]:
+            facts = {'top7_reset_completed': reset} if reset else {}
+            text = sr.build_short_report(ctx(facts=facts, date=dt.date(2026, 12, 31), **c))
+            self.assertEqual('Top-7 January rebalance' in text, shown, reset)
+
     def test_rule_a_window_from_calendar(self):
         f = bot._rebalance_countdown
         self.assertEqual(f('2026-12-14'), {})

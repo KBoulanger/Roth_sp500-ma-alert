@@ -1,16 +1,13 @@
 {
-  "year": 2026,
-  "method": "hybrid_80pct n=7 — momentum shift_mean; if max(perf_w) > 0.80 then W = 0.75*perf_w + 0.25*mcap_w",
-  "baseline_date": "2026-01-02",
-  "source": "TopK 'Top K Investing Strategy tracking.xlsx' -> Roth tab, 2026 Hybrid_80pct block. Weights are the STRATEGY output (verified reproducible from the formula to 7 decimals), NOT executed allocations.",
-  "reseed_note": "RE-SEED EVERY JANUARY after the rebalance: set year, baseline_date, the 7 tickers, their hybrid_80pct weights, and each baseline close. The bot refuses to run the ratchet if year != current year.",
+  "year": 2027,
+  "method": "hybrid_80pct n=7 at the 2026-12-24 close, then a manual owner override for 2027 only: PANW raised to 16.50%, taken equally from SNDK and DELL. Model weights were SNDK 41.24 / DELL 39.93 / PANW 12.90 / MU 5.93; the other three of the seven names score zero.",
+  "baseline_date": "2026-12-28",
+  "source": "CURRENT PLAN, TOP-7 2027 BASKET (owner-approved 2026-12-27). Baseline closes are the official closes of the 28 Dec 2026 rotation day, the day every account bought the basket.",
+  "reseed_note": "RE-SEED AFTER EVERY ROTATION: set year, baseline_date (the rotation day), the tickers, their approved weights, and each baseline close. The bot refuses to run the ratchet if year != current year (next year's file is accepted from 22 December).",
   "holdings": [
-    {"ticker": "SNDK", "weight": 0.693038, "baseline_close": 34.405, "split_note": "275.24 before the 8-for-1 split of 2026-11-20"},
-    {"ticker": "MU",   "weight": 0.113157, "baseline_close": 315.24},
-    {"ticker": "WDC",  "weight": 0.089896, "baseline_close": 187.56},
-    {"ticker": "NEM",  "weight": 0.037214, "baseline_close": 100.78},
-    {"ticker": "LRCX", "weight": 0.032104, "baseline_close": 184.71},
-    {"ticker": "STX",  "weight": 0.020929, "baseline_close": 286.83},
-    {"ticker": "FIX",  "weight": 0.013661, "baseline_close": 1002.21}
+    {"ticker": "SNDK", "weight": 0.3944, "baseline_close": 87.70},
+    {"ticker": "DELL", "weight": 0.3813, "baseline_close": 357.63},
+    {"ticker": "PANW", "weight": 0.1650, "baseline_close": 500.11},
+    {"ticker": "MU",   "weight": 0.0593, "baseline_close": 746.26}
   ]
 }

@@ -103,7 +103,8 @@ def policy_watch(facts, on):
                     if x['symbol'].upper()==symbol and x.get('taxable') is True and 0 <= (day(on)-day(x['date'])).days <= 30]
             safe = max([x['safe_date'] for x in blocks]+[str(d) for d in recent])
             suffix = ' (HSA holds DRAM as MU stand-in)' if symbol == 'MU' else ''
-            out.append(f"No {symbol} buys in Roths/HSA until {safe}{suffix}; confirm actual sale dates.")
+            tail = '' if all(x.get('confirmed') for x in blocks if x.get('planned')) else '; confirm actual sale dates'
+            out.append(f"No {symbol} buys in Roths/HSA until {safe}{suffix}{tail}.")
     for block in facts.get('retirement_purchase_blocks', []):
         if day(block['start']) <= day(on) <= day(block['end']):
             out.append(f"No {'/'.join(block['symbols'])} buys in Roths/HSA until {(day(block['end']) + timedelta(days=1)).isoformat()}.")

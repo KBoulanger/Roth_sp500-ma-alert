@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "as_of": "2026-11-27",
+  "as_of": "2026-12-31",
   "source": "REAL: Robinhood history verified in the 2026-11-27 spouse handoff; fixed snapshot, not live account access",
   "household_coverage": "partial: Kyle's daily taxable losses must also be supplied; no live brokerage connection in this bot",
   "sleeves": {
@@ -24,20 +24,20 @@
       "dip_armed_source": "modelled from full adjusted QQQ history; edit explicitly if an actual dip entry occurred"
     },
     "UPRO": {
-      "as_of": "2026-11-27",
+      "as_of": "2026-12-29",
       "roth": {
         "account_last4": "6134",
         "holding": "USFR",
         "last_3x_buy": "2026-09-29",
-        "source": "real fixed history; includes dividend reinvestment"
+        "source": "real holding: no UPRO/SSO in either Roth (checked 2026-12-31)"
       },
       "brokerage": {
         "account_last4": "1514",
-        "holding": "USFR",
+        "holding": "UPRO",
         "last_3x_loss": null,
-        "tax_cost_per_share": null,
+        "tax_cost_per_share": 125.4561,
         "quantity": null,
-        "source": "real holding; most recent taxable UPRO loss was not provided"
+        "source": "real fill 2026-12-29: VOO placeholder sold, UPRO bought; share count intentionally not stored"
       }
     }
   },
@@ -59,6 +59,26 @@
       "taxable": true,
       "gain": null,
       "source": "real Robinhood realized P&L, verified handoff",
+      "gain_source": "negative classification verified; amount intentionally not stored",
+      "classification": "loss"
+    },
+    {
+      "symbol": "MU",
+      "date": "2026-12-28",
+      "account_last4": "1324",
+      "taxable": true,
+      "gain": null,
+      "source": "real Robinhood fills of the 28 Dec 2026 rotation",
+      "gain_source": "negative classification verified; amount intentionally not stored",
+      "classification": "loss"
+    },
+    {
+      "symbol": "LRCX",
+      "date": "2026-12-28",
+      "account_last4": "1324",
+      "taxable": true,
+      "gain": null,
+      "source": "real Robinhood fills of the 28 Dec 2026 rotation",
       "gain_source": "negative classification verified; amount intentionally not stored",
       "classification": "loss"
     },
@@ -96,6 +116,30 @@
       "date": "2026-09-29",
       "account_last4": "6134",
       "placed_agent": "drip"
+    },
+    {
+      "symbol": "DELL",
+      "date": "2026-12-28",
+      "account_last4": "7217",
+      "placed_agent": "user"
+    },
+    {
+      "symbol": "DELL",
+      "date": "2026-12-28",
+      "account_last4": "6134",
+      "placed_agent": "user"
+    },
+    {
+      "symbol": "PANW",
+      "date": "2026-12-28",
+      "account_last4": "7217",
+      "placed_agent": "user"
+    },
+    {
+      "symbol": "PANW",
+      "date": "2026-12-28",
+      "account_last4": "6134",
+      "placed_agent": "user"
     }
   ],
   "retirement_sales": [
@@ -120,7 +164,8 @@
     "A pre-seed taxable loss with unknown replacement basis prevents a confirmed Roth 3x purchase until actual basis is supplied or a fresh unencumbered lot is known.",
     "The replay assumes model fills only; it never confirms a real execution or submits an order.",
     "A dividend reinvestment is a purchase, including the September 29 events; no DRIP setting is changed by this code.",
-    "30 Nov policy additions are owner-supplied facts, not a refreshed holdings snapshot; 27 Nov per-sleeve observations remain dated. SNDK exact split-adjusted quantity = 136.328, rounded 136.33 in brief."
+    "30 Nov policy additions are owner-supplied facts, not a refreshed holdings snapshot; 27 Nov per-sleeve observations remain dated. SNDK exact split-adjusted quantity = 136.328, rounded 136.33 in brief.",
+    "31 Dec update: Top-7 rotated to the 2027 basket in every account on 28 Dec 2026 (finished 31 Dec). A leftover WDC lot in 1324 is sold on 4 Jan 2027 into the TQQQ sleeve; it is not a basket holding."
   ],
   "dividend_reinvestment": {
     "roth_off_as_of": "2026-11-27",
@@ -160,10 +205,11 @@
   "planned_loss_sales": [
     {
       "symbol": "MU",
-      "start": "2026-12-28",
-      "end": "2026-12-31",
+      "date": "2026-12-28",
       "taxable": true,
-      "account_last4": "1324"
+      "account_last4": "1324",
+      "confirmed": true,
+      "source": "Actual sale on the 28 Dec 2026 rotation day; Roths/HSA may buy MU again from 28 Jan 2027"
     }
   ],
   "retirement_purchase_blocks": [
@@ -196,5 +242,6 @@
       "enabled": true,
       "source": "Owner CURRENT PLAN updated during 30 Nov implementation: bought 27 Nov; keep while signal is off, no exit instruction"
     }
-  ]
+  ],
+  "top7_reset_completed": "2026-12-28"
 }

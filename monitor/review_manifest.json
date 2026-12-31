@@ -2,11 +2,11 @@
   "purpose": "Offline review only; Claude must merge and re-pin production revision and hashes",
   "files": {
     "send_spy_ma_telegram.py": "b5352a01d8d604f95777cf4686184ce54ac76884397f2e2dd27055c3d9ce2985",
-    "short_report.py": "619bdbb33afec3ab8d180dc7108e57b0b79b81e57599c07f13c2dd88b8303fd3",
+    "short_report.py": "44730db95445ff30df409ab0b5f48e44a78297a89d0fd170020d51edbf63ad1c",
     "joint_strategy.py": "883aa31a949d3877715688f1579b46aebd5253a197853182c8af14fae490fb3b",
     "joint_runtime.py": "25925a537fcd93e23f18b60b6749134a2f4951903290bfac72cfd77c7aee0d75",
-    "joint_state_seed.json": "7d242ce76030d8407e7e2528740b7b1ede63182a61ca64e9d0e266d1cd18200b",
-    "top7_basket.json": "622870e683162a30656356cfa493368b5498505c1f8eef435be2cc032ca8cb78",
-    "household_policy.py": "03c1c01379455d9ee69f40521c524ecfef4eaf2eec38fe7b44cc9cb7a610544b"
+    "joint_state_seed.json": "b43780c1830db0355bf719f02531d77f1e8bd08626d0a3c54586991512c48e29",
+    "top7_basket.json": "6556e5b077a879e6712e28d44dadfee0bc948c38f86958acf21e99460541d69c",
+    "household_policy.py": "79b58fd7c0ceaf4af96cf42dc5bb0c8a7408109271fe3507610e2b375dbe627b"
   }
 }

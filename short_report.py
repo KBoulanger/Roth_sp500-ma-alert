@@ -227,6 +227,9 @@ def build_short_report(ctx):
     for name in ctx.get('missing') or []:
         notes.append(f"⚠️ {name} data missing today.")
     left = ctx.get('rebalance_days_left')
+    done = (ctx.get('facts') or {}).get('top7_reset_completed')
+    if done and _d(done) <= today and _d(done).year == today.year:
+        left = None  # this December's rotation is already finished
     if left is not None:
         last = ctx.get('rebalance_last_close')
         last_txt = f"{last.day} {last.strftime('%b')}" if last else 'the last close of the year'

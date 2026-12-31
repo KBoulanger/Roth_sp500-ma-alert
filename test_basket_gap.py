@@ -77,11 +77,13 @@ class BasketGapTests(unittest.TestCase):
         same, notes = bot.split_adjusted_basket_config(cfg, pd.DataFrame({'X': [99.2]}, index=[pd.Timestamp('2026-01-02')]))
         self.assertEqual((same['holdings'][0]['baseline_close'], notes), (100.0, []))
 
-    def test_live_basket_file_matches_split_adjusted_sndk(self):
+    def test_live_basket_file_is_the_2027_basket(self):
         import json
         cfg = json.loads((Path(__file__).parent / 'top7_basket.json').read_text())
         sndk = next(h for h in cfg['holdings'] if h['ticker'] == 'SNDK')
-        self.assertAlmostEqual(sndk['baseline_close'], 275.24 / 8, places=3)
+        self.assertEqual((cfg['year'], cfg['baseline_date']), (2027, '2026-12-28'))
+        self.assertAlmostEqual(sndk['baseline_close'], 87.70, places=2)
+        self.assertEqual([h['ticker'] for h in cfg['holdings']], ['SNDK', 'DELL', 'PANW', 'MU'])
         self.assertAlmostEqual(sum(h['weight'] for h in cfg['holdings']), 1.0, places=5)
 
 

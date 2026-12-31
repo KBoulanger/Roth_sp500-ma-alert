@@ -45,7 +45,29 @@ def run_bundle(b, facts=None, state=None):
     send.assert_not_called();save.assert_not_called()
     return out
 
+# The 30 Nov 2026 plan for the MU loss lots, before the actual 28 Dec sale was recorded in the seed.
+MU_PLAN=[dict(symbol='MU',start='2026-12-28',end='2026-12-31',taxable=True,account_last4='1324')]
+
 class HouseholdTests(unittest.TestCase):
+    def test_seed_after_the_28_dec_2026_rotation(self):
+        f=rt.load_facts()
+        self.assertEqual(f['top7_reset_completed'],'2026-12-28')
+        self.assertTrue(hp.check_day('2027-01-04',CAL,f['top7_reset_completed']))
+        for d in ['2026-12-28','2026-12-31','2027-01-27']:
+            self.assertEqual(hp.purchase_blocks('MU',d,f)[0]['safe_date'],'2027-01-28')
+        self.assertFalse(hp.purchase_blocks('MU','2027-01-28',f))
+        text=' '.join(hp.policy_watch(f,'2026-12-31'))
+        self.assertIn('No MU buys in Roths/HSA until 2027-01-28 (HSA holds DRAM as MU stand-in).',text)
+        self.assertNotIn('confirm actual sale dates',text)
+        # Every basket stock except MU can be bought in a Roth now.
+        self.assertEqual(rt.top7_buy_warnings('Roth',['SNDK','DELL','PANW'],'2026-12-31',f),[])
+        self.assertIn('2027-01-28',' '.join(rt.top7_buy_warnings('Roth',['MU'],'2026-12-31',f)))
+        self.assertIn('2027-01-28',' '.join(rt.top7_buy_warnings('Roth',['LRCX'],'2026-12-31',f)))
+        u=f['sleeves']['UPRO'];self.assertEqual((u['brokerage']['holding'],u['roth']['holding']),('UPRO','USFR'))
+        self.assertAlmostEqual(u['brokerage']['tax_cost_per_share'],125.4561)
+        # A DELL/PANW loss lot cannot be sold within 30 days of the Roths' 28 Dec buys.
+        self.assertIn('2027-01-28',hp.sale_guard(dict(symbol='DELL',date='2027-01-04',taxable=True,gain=-1),f))
+
     def test_split_absorption_and_safe_date(self):
         f=rt.load_facts()
         self.assertTrue(rt.top7_buy_warnings('HSA',['SNDK'],'2026-11-30',f,taxable=False))
@@ -71,7 +93,7 @@ class HouseholdTests(unittest.TestCase):
             self.assertTrue(any(x['symbol']=='SNDK' for x in hp.unabsorbed_losses(bad,'2026-12-21')))
 
     def test_planned_boundaries_and_end_range(self):
-        f=rt.load_facts()
+        f=rt.load_facts();f['planned_loss_sales']=deepcopy(MU_PLAN)
         self.assertFalse(hp.purchase_blocks('MU','2026-11-27',f))
         for d in ['2026-11-28','2026-12-01','2027-01-30']:
             self.assertEqual(hp.purchase_blocks('MU',d,f)[0]['safe_date'],'2027-01-31')
@@ -174,7 +196,7 @@ class HouseholdTests(unittest.TestCase):
             self.assertIsNotNone(bot.load_basket_config(p,pd.Timestamp('2026-12-22'))[0])
 
     def test_watch_and_holdings_names_in_shared_bot(self):
-        b=future_bundle();f=rt.load_facts();f['sleeves']=b['facts']['sleeves']
+        b=future_bundle();f=rt.load_facts();f['sleeves']=b['facts']['sleeves'];f['planned_loss_sales']=deepcopy(MU_PLAN)
         out=run_bundle(b,f)
         self.assertIn('No MU buys in Roths/HSA until 2027-01-31',unescape(out['short_text']))
         self.assertIn('No TQQQ/QLD buys',out['short_text'])
