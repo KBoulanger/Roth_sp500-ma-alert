@@ -17,10 +17,10 @@
     ],
     "reentry_streak": 0,
     "reentry_threshold": 5,
-    "ratchet_armed": null,
-    "ratchet_fired": null,
+    "ratchet_armed": false,
+    "ratchet_fired": false,
     "ratchet_hwm": null,
-    "ratchet_nav": null,
+    "ratchet_nav": 0.9816701675526688,
     "ratchet_locked": false,
     "signal_position": "TOP-7 STOCKS",
     "actual_position": "TOP-7 STOCKS"
@@ -52,33 +52,33 @@
     "position": "USFR",
     "exit_streak": 0,
     "exit_threshold": 1,
-    "reentry_streak": 2,
+    "reentry_streak": 3,
     "reentry_threshold": 1,
     "joint_policy": true,
     "model_position": "USFR",
     "signal_position": "USFR",
     "actual_position": "USFR",
-    "facts_as_of": "2026-11-27"
+    "facts_as_of": "2026-12-29"
   },
   "spy_lev_brok": {
     "label": "SPY Leveraged (Brok)",
     "state": "invested",
-    "position": "USFR",
+    "position": "UPRO",
     "exit_streak": 0,
     "exit_threshold": 1,
-    "reentry_streak": 2,
+    "reentry_streak": 3,
     "reentry_threshold": 1,
     "joint_policy": true,
     "model_position": "UPRO",
     "signal_position": "UPRO",
-    "actual_position": "USFR",
-    "facts_as_of": "2026-11-27"
+    "actual_position": "UPRO",
+    "facts_as_of": "2026-12-29"
   },
   "qqq_lev_roth": {
     "label": "QQQ Leveraged (Roth)",
     "state": "defensive",
     "position": "USFR",
-    "exit_streak": 38,
+    "exit_streak": 39,
     "exit_threshold": 1,
     "reentry_streak": 0,
     "reentry_threshold": 1,
@@ -92,7 +92,7 @@
     "label": "QQQ Leveraged (Brok)",
     "state": "defensive",
     "position": "TQQQ",
-    "exit_streak": 38,
+    "exit_streak": 39,
     "exit_threshold": 4,
     "reentry_streak": 0,
     "reentry_threshold": 1,
@@ -111,47 +111,47 @@
       "UPRO": {
         "name": "UPRO",
         "start": "2024-01-03",
-        "end": "2026-12-31",
-        "days": 752,
+        "end": "2027-01-04",
+        "days": 753,
         "R_cagr": null,
         "B_cagr": null,
         "R_cagr_calendar": null,
         "B_cagr_calendar": null,
-        "R_dd": -47.458024011142996,
-        "B_dd": -60.670290922251155,
+        "R_dd": -48.23054100409312,
+        "B_dd": -29.938143212342993,
         "loss_sales": 0,
         "clashes": 0,
         "before": 0,
         "after": 0,
         "permanent_loss": 0,
-        "tax_paid": 0.1230218171009862,
-        "terminal_R": 0.9765376825254697,
-        "terminal_B": 0.9639503053308371,
+        "tax_paid": 0.12446298421700959,
+        "terminal_R": 0.9621786087934695,
+        "terminal_B": 117.98855618663025,
         "waiting_days": 6,
         "guard_sales": 0,
         "model_accounts": {
           "R": {
             "holding": "USFR",
-            "wealth": 0.9765376825254697,
+            "wealth": 0.9621786087934695,
             "cash": 0.0,
             "cash_source": "model cash, not an observed account balance",
-            "tax_basis": 1.001274111613446,
+            "tax_basis": 0.99840064,
             "interest_taxed": 0.0,
-            "lot_date": "2026-12-28",
+            "lot_date": "2026-12-29",
             "cost_source": "model estimate including modeled deferred losses",
-            "tax_cost_per_share": 63.54999923706055,
+            "tax_cost_per_share": 63.11999893188477,
             "dormant_sleeve": true
           },
           "B": {
             "holding": "UPRO",
-            "wealth": 0.9639503053308371,
+            "wealth": 117.98855618663025,
             "cash": 0.0,
             "cash_source": "model cash, not an observed account balance",
-            "tax_basis": 1.001275819832294,
+            "tax_basis": 125.45456709725715,
             "interest_taxed": 0.0,
-            "lot_date": "2026-12-28",
-            "cost_source": "model estimate including modeled deferred losses",
-            "tax_cost_per_share": 126.08000183105469
+            "lot_date": "2026-12-29",
+            "cost_source": "real tax lot override",
+            "tax_cost_per_share": 125.4561
           }
         },
         "last_roth_3x_buy": "2026-09-29",
@@ -159,7 +159,7 @@
         "basis_unknown": false,
         "facts_applied": true,
         "sleeve": "UPRO",
-        "signal_date": "2026-12-30",
+        "signal_date": "2026-12-31",
         "signal_meta": {
           "roth": {
             "raw_pass": true,
@@ -167,7 +167,7 @@
             "pending_exit": false,
             "armed": true,
             "active": false,
-            "drawdown": -0.06045682155255816,
+            "drawdown": -0.06844078461825043,
             "normal_in": true
           },
           "brokerage": {
@@ -176,25 +176,25 @@
             "pending_exit": false,
             "armed": true,
             "active": false,
-            "drawdown": -0.06045682155255816,
+            "drawdown": -0.06844078461825043,
             "normal_in": true
           }
         },
         "events": [],
         "observed": {
-          "as_of": "2026-11-27",
+          "as_of": "2026-12-29",
           "roth": {
             "account_last4": "6134",
             "holding": "USFR",
             "last_3x_buy": "2026-09-29",
-            "source": "real fixed history; includes dividend reinvestment"
+            "source": "real holding: no UPRO/SSO in either Roth (checked 2026-12-31)"
           },
           "brokerage": {
             "account_last4": "1514",
-            "holding": "USFR",
+            "holding": "UPRO",
             "last_3x_loss": null,
-            "tax_cost_per_share": null,
-            "source": "real holding; most recent taxable UPRO loss was not provided"
+            "tax_cost_per_share": 125.4561,
+            "source": "real fill 2026-12-29: VOO placeholder sold, UPRO bought; share count intentionally not stored"
           }
         },
         "source": "REAL: Robinhood history verified in the 2026-11-27 spouse handoff; fixed snapshot, not live account access"
@@ -202,46 +202,46 @@
       "TQQQ": {
         "name": "TQQQ",
         "start": "2024-01-03",
-        "end": "2026-12-31",
-        "days": 752,
+        "end": "2027-01-04",
+        "days": 753,
         "R_cagr": null,
         "B_cagr": null,
         "R_cagr_calendar": null,
         "B_cagr_calendar": null,
-        "R_dd": -65.8014972458624,
-        "B_dd": -80.33613384187302,
+        "R_dd": -65.80152809889901,
+        "B_dd": -80.33614273489667,
         "loss_sales": 0,
         "clashes": 0,
         "before": 0,
         "after": 0,
         "permanent_loss": 0,
-        "tax_paid": 0.06449052911173234,
-        "terminal_R": 1.003076608553993,
-        "terminal_B": 1.0030790098874331,
+        "tax_paid": 0.06545733893279802,
+        "terminal_R": 1.0034736005615288,
+        "terminal_B": 1.0025106700841242,
         "waiting_days": 2,
         "guard_sales": 0,
         "model_accounts": {
           "R": {
             "holding": "USFR",
-            "wealth": 1.003076608553993,
+            "wealth": 1.0034736005615288,
             "cash": 0.003473600561528272,
             "cash_source": "model cash, not an observed account balance",
             "tax_basis": 1.0,
             "interest_taxed": 0.0,
             "lot_date": "2026-11-27",
             "cost_source": "model estimate including modeled deferred losses",
-            "tax_cost_per_share": 50.2055378232268
+            "tax_cost_per_share": 50.205606843990054
           },
           "B": {
             "holding": "USFR",
-            "wealth": 1.0030790098874331,
+            "wealth": 1.0025106700841242,
             "cash": 0.0,
             "cash_source": "model cash, not an observed account balance",
-            "tax_basis": 1.0,
-            "interest_taxed": 0.0030790098874333574,
+            "tax_basis": 0.9990366376753214,
+            "interest_taxed": 0.003477382387984125,
             "lot_date": "2026-11-27",
             "cost_source": "model estimate including modeled deferred losses",
-            "tax_cost_per_share": 50.20541763305667
+            "tax_cost_per_share": 50.20541763305666
           }
         },
         "last_roth_3x_buy": "2026-09-29",
@@ -249,24 +249,24 @@
         "basis_unknown": false,
         "facts_applied": true,
         "sleeve": "TQQQ",
-        "signal_date": "2026-12-30",
+        "signal_date": "2026-12-31",
         "signal_meta": {
           "roth": {
             "raw_pass": false,
-            "failing_closes": 42,
+            "failing_closes": 43,
             "pending_exit": false,
             "armed": true,
             "active": false,
-            "drawdown": -0.11697516520872409,
+            "drawdown": -0.12635093032476097,
             "normal_in": false
           },
           "brokerage": {
             "raw_pass": false,
-            "failing_closes": 42,
+            "failing_closes": 43,
             "pending_exit": false,
             "armed": true,
             "active": false,
-            "drawdown": -0.11697516520872409,
+            "drawdown": -0.12635093032476097,
             "normal_in": false
           }
         },
@@ -307,7 +307,7 @@
     "facts_source": "REAL: Robinhood history verified in the 2026-11-27 spouse handoff; fixed snapshot, not live account access",
     "observed_facts": {
       "schema_version": 1,
-      "as_of": "2026-11-27",
+      "as_of": "2026-12-31",
       "source": "REAL: Robinhood history verified in the 2026-11-27 spouse handoff; fixed snapshot, not live account access",
       "household_coverage": "partial: Kyle's daily taxable losses must also be supplied; no live brokerage connection in this bot",
       "sleeves": {
@@ -330,19 +330,19 @@
           "dip_armed_source": "modelled from full adjusted QQQ history; edit explicitly if an actual dip entry occurred"
         },
         "UPRO": {
-          "as_of": "2026-11-27",
+          "as_of": "2026-12-29",
           "roth": {
             "account_last4": "6134",
             "holding": "USFR",
             "last_3x_buy": "2026-09-29",
-            "source": "real fixed history; includes dividend reinvestment"
+            "source": "real holding: no UPRO/SSO in either Roth (checked 2026-12-31)"
           },
           "brokerage": {
             "account_last4": "1514",
-            "holding": "USFR",
+            "holding": "UPRO",
             "last_3x_loss": null,
-            "tax_cost_per_share": null,
-            "source": "real holding; most recent taxable UPRO loss was not provided"
+            "tax_cost_per_share": 125.4561,
+            "source": "real fill 2026-12-29: VOO placeholder sold, UPRO bought; share count intentionally not stored"
           }
         }
       },
@@ -376,6 +376,26 @@
           "quantity": 17.041,
           "source": "Owner CURRENT PLAN and 30 Nov brief; pre-split shares",
           "classification": "loss"
+        },
+        {
+          "symbol": "MU",
+          "date": "2026-12-28",
+          "account_last4": "1324",
+          "taxable": true,
+          "gain": null,
+          "source": "real Robinhood fills of the 28 Dec 2026 rotation",
+          "gain_source": "negative classification verified; amount intentionally not stored",
+          "classification": "loss"
+        },
+        {
+          "symbol": "LRCX",
+          "date": "2026-12-28",
+          "account_last4": "1324",
+          "taxable": true,
+          "gain": null,
+          "source": "real Robinhood fills of the 28 Dec 2026 rotation",
+          "gain_source": "negative classification verified; amount intentionally not stored",
+          "classification": "loss"
         }
       ],
       "retirement_purchases": [
@@ -402,6 +422,30 @@
           "date": "2026-09-29",
           "account_last4": "6134",
           "placed_agent": "drip"
+        },
+        {
+          "symbol": "DELL",
+          "date": "2026-12-28",
+          "account_last4": "7217",
+          "placed_agent": "user"
+        },
+        {
+          "symbol": "DELL",
+          "date": "2026-12-28",
+          "account_last4": "6134",
+          "placed_agent": "user"
+        },
+        {
+          "symbol": "PANW",
+          "date": "2026-12-28",
+          "account_last4": "7217",
+          "placed_agent": "user"
+        },
+        {
+          "symbol": "PANW",
+          "date": "2026-12-28",
+          "account_last4": "6134",
+          "placed_agent": "user"
         }
       ],
       "retirement_sales": [
@@ -426,7 +470,8 @@
         "A pre-seed taxable loss with unknown replacement basis prevents a confirmed Roth 3x purchase until actual basis is supplied or a fresh unencumbered lot is known.",
         "The replay assumes model fills only; it never confirms a real execution or submits an order.",
         "A dividend reinvestment is a purchase, including the September 29 events; no DRIP setting is changed by this code.",
-        "30 Nov policy additions are owner-supplied facts, not a refreshed holdings snapshot; 27 Nov per-sleeve observations remain dated. SNDK exact split-adjusted quantity = 136.328, rounded 136.33 in brief."
+        "30 Nov policy additions are owner-supplied facts, not a refreshed holdings snapshot; 27 Nov per-sleeve observations remain dated. SNDK exact split-adjusted quantity = 136.328, rounded 136.33 in brief.",
+        "31 Dec update: Top-7 rotated to the 2027 basket in every account on 28 Dec 2026 (finished 31 Dec). A leftover WDC lot in 1324 is sold on 4 Jan 2027 into the TQQQ sleeve; it is not a basket holding."
       ],
       "dividend_reinvestment": {
         "roth_off_as_of": "2026-11-27",
@@ -466,10 +511,11 @@
       "planned_loss_sales": [
         {
           "symbol": "MU",
-          "start": "2026-12-28",
-          "end": "2026-12-31",
+          "date": "2026-12-28",
           "taxable": true,
-          "account_last4": "1324"
+          "account_last4": "1324",
+          "confirmed": true,
+          "source": "Actual sale on the 28 Dec 2026 rotation day; Roths/HSA may buy MU again from 28 Jan 2027"
         }
       ],
       "retirement_purchase_blocks": [
@@ -502,17 +548,18 @@
           "enabled": true,
           "source": "Owner CURRENT PLAN updated during 30 Nov implementation: bought 27 Nov; keep while signal is off, no exit instruction"
         }
-      ]
+      ],
+      "top7_reset_completed": "2026-12-28"
     }
   },
   "_meta": {
-    "last_reported_market_date": "2026-12-30",
-    "last_reported_at_et": "2026-12-30T21:50:42.751853-05:00",
+    "last_reported_market_date": "2026-12-31",
+    "last_reported_at_et": "2026-12-31T21:54:03.070504-05:00",
     "source_dates": {
-      "SPY": "2026-12-30",
-      "QQQ": "2026-12-30",
-      "NASDAQCOM": "2026-12-30",
-      "TOP7_BASKET": "2026-12-30"
+      "SPY": "2026-12-31",
+      "QQQ": "2026-12-31",
+      "NASDAQCOM": "2026-12-31",
+      "TOP7_BASKET": "2026-12-31"
     },
     "price_gate": "Yahoo regularMarketPrice metadata checked at the exchange close; Nasdaq Composite accepted only after its 5:15 PM correction window"
   }
